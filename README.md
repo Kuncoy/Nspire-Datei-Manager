@@ -1,6 +1,6 @@
 # Nspire File Manager
 
-A desktop app for managing TI-Nspire CX II files, organizing `.tns` documents, and controlling a calculator over USB.
+**Free, open-source file manager for TI-Nspire CX II calculators.** Use it as an alternative to TI-Nspire CX Student Software for USB file transfers on Windows and macOS. You can also organize `.tns` documents and control the connected calculator from your desktop.
 
 ## Download
 
