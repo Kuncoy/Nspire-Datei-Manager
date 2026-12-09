@@ -1,5 +1,7 @@
 # Nspire Datei-Manager
 
+Dieser eigenständige Fork basiert auf dem [Originalprojekt von HaserAi](https://github.com/HaserAi/Texas_Instruments_TI-nspire_CXII-T_CAS). Danke an HaserAi für das Original.
+
 Eigene App für **macOS und Windows**, mit der du TI-Nspire-Dateien (`.tns` usw.) verwaltest:
 auf dem Computer **und direkt auf dem Rechner** über USB.
 Gedacht für den **TI-Nspire CX II-T CAS** (funktioniert mit allen CX-II-Modellen).
