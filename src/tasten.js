@@ -17,21 +17,21 @@ const KEYPAD = (() => {
     .concat(['sin', 'cos', 'tan'].map(f => [f + '⁻¹', { t: 'arc' + f + '(' }]))
     .concat(['csc', 'sec', 'cot', 'sinh', 'cosh', 'tanh'].map(f => [f, { t: f + '(' }]));
   const left = [
-    { label: 'esc', main: 'ESC', ctrl: 'CTRL_ESC', shift: 'CTRL_Y', red: '↶', title: 'Esc · ctrl: rückgängig · shift: wiederholen' },
-    { icon: 'scratch', main: { seq: ['HOME', { t: 'a' }] }, ctrl: 'CTRL_S', red: 'save', title: 'Scratchpad · ctrl: Dokument speichern' },
+    { label: 'esc', main: 'ESC', ctrl: 'CTRL_ESC', shift: 'CTRL_Y', red: '↶', title: 'Escape · Ctrl: undo · Shift: redo' },
+    { icon: 'scratch', main: { seq: ['HOME', { t: 'a' }] }, ctrl: 'CTRL_S', red: 'save', title: 'Scratchpad · Ctrl: save document' },
     { label: 'tab', main: 'TAB', ctrl: 'CTRL_TAB', shift: 'SHIFT_TAB' }
   ];
   const right = [
-    { label: '⌂ on', main: 'HOME', ctrl: { off: true }, red: 'off', title: 'Startbildschirm · ctrl: ausschalten' },
-    { label: 'doc ▾', main: 'CTRL_HOME', ctrl: 'CTRL_I', red: '+ page', title: 'Dokumentmenü · ctrl: neue Seite' },
-    { label: 'menu', main: 'MENU', ctrl: 'CTRL_MENU', red: '☰▸', title: 'Menü · ctrl: Kontextmenü' }
+    { label: '⌂ on', main: 'HOME', ctrl: { off: true }, red: 'off', title: 'Home · Ctrl: power off' },
+    { label: 'doc ▾', main: 'CTRL_HOME', ctrl: 'CTRL_I', red: '+ page', title: 'Document menu · Ctrl: new page' },
+    { label: 'menu', main: 'MENU', ctrl: 'CTRL_MENU', red: '☰▸', title: 'Menu · Ctrl: context menu' }
   ];
   const touch = {
     up: { label: '▲', main: 'UP', ctrl: 'CTRL_UP', shift: 'SHIFT_UP', red: '↗▦' },
     left: { label: '◀', main: 'LEFT', ctrl: 'CTRL_LEFT', shift: 'SHIFT_LEFT', red: '⇤' },
     right: { label: '▶', main: 'RIGHT', ctrl: 'CTRL_RIGHT', shift: 'SHIFT_RIGHT', red: '⇥' },
     down: { label: '▼', main: 'DOWN', ctrl: 'CTRL_DOWN', shift: 'SHIFT_DOWN', red: '▢✓' },
-    click: { label: '✳︎', main: 'CLICK', ctrl: 'CTRL_CLICK', red: 'grab', title: 'Klick · ctrl: greifen' }
+    click: { label: '✳︎', main: 'CLICK', ctrl: 'CTRL_CLICK', red: 'grab', title: 'Click · Ctrl: grab' }
   };
 
   // Fünf Spalten; eine Spalte mit zwei Tasten ist ein geteiltes Tastenpaar
@@ -40,22 +40,22 @@ const KEYPAD = (() => {
      { label: '⇧ shift', main: { mod: 'SHIFT' }, red: 'CAPS', ctrl: { mod: 'CAPS' }, mod: 'SHIFT' },
      null,
      { label: 'var', main: 'VAR', ctrl: 'CTRL_VAR', red: 'sto→' },
-     { label: 'del', icon: 'delete', main: 'BACK_SPACE', ctrl: 'CTRL_BACK_SPACE', red: 'clear', title: 'Löschen · ctrl: Eingabe leeren' }],
+     { label: 'del', icon: 'delete', main: 'BACK_SPACE', ctrl: 'CTRL_BACK_SPACE', red: 'clear', title: 'Delete · Ctrl: clear input' }],
     [[{ label: '=', main: { t: '=' }, red: '|≠≥▸', ctrl: { pick: chars('| ≠ ≤ ≥ < > ⇒ ⇔') } },
-      { label: 'trig ▸', main: { pick: TRIG }, red: '?', ctrl: { no: 'Die Hilfe (?) gibt es nur direkt am Rechner.' } }],
+      { label: 'trig ▸', main: { pick: TRIG }, red: '?', ctrl: { no: 'Open hints with Ctrl+trig on the calculator itself.' } }],
      digit('7'), digit('8'), digit('9'),
-     [{ icon: 'template', main: 'TEMPLATE', red: ':=', ctrl: { t: ':=' }, title: 'Mathematische Vorlagen · ctrl: Zuweisung' },
-      { icon: 'book', main: 'CATALOG', red: '∞β°', ctrl: { pick: chars('∞ ° α β γ δ ε θ λ μ σ φ ω Δ Σ Ω') }, title: 'Katalog · ctrl: Sonderzeichen' }]],
-    [[{ label: '^', main: { t: '^' }, ctrl: 'CTRL_POWER', red: 'ⁿ√x' }, { label: 'x²', main: 'SQUARE', ctrl: 'CTRL_SQUARE', red: '√', title: 'Quadrat · ctrl: Quadratwurzel' }],
+     [{ icon: 'template', main: 'TEMPLATE', red: ':=', ctrl: { t: ':=' }, title: 'Math templates · Ctrl: assignment' },
+      { icon: 'book', main: 'CATALOG', red: '∞β°', ctrl: { pick: chars('∞ ° α β γ δ ε θ λ μ σ φ ω Δ Σ Ω') }, title: 'Catalog · Ctrl: special characters' }]],
+    [[{ label: '^', main: { t: '^' }, ctrl: 'CTRL_POWER', red: 'ⁿ√x' }, { label: 'x²', main: 'SQUARE', ctrl: 'CTRL_SQUARE', red: '√', title: 'Square · Ctrl: square root' }],
      digit('4'), digit('5'), digit('6'),
      [{ label: '×', main: { t: '*' }, ctrl: { t: '"' }, red: '“a”' }, { label: '÷', main: { t: '/' }, ctrl: 'CTRL_SLASH', shift: { t: '\\' }, red: '▫⁄▫' }]],
     [[{ label: 'eˣ', main: 'E_POWER', ctrl: 'CTRL_E_POWER', red: 'ln' }, { label: '10ˣ', main: 'TEN_POWER', ctrl: 'CTRL_TEN_POWER', red: 'log' }],
      digit('1'), digit('2'), digit('3'),
-     [{ label: '+', main: { t: '+' }, ctrl: 'CTRL_PLUS', red: '◐+', title: 'Plus · ctrl: Kontrast dunkler' },
-      { label: '−', main: { t: '-' }, ctrl: 'CTRL_MINUS', red: '◐−', title: 'Minus · ctrl: Kontrast heller' }]],
+     [{ label: '+', main: { t: '+' }, ctrl: 'CTRL_PLUS', red: '◐+', title: 'Plus · Ctrl: darken contrast' },
+      { label: '−', main: { t: '-' }, ctrl: 'CTRL_MINUS', red: '◐−', title: 'Minus · Ctrl: lighten contrast' }]],
     [[{ label: '(', main: { t: '(' }, ctrl: 'CTRL_LEFT_PAREN', red: '[ ]' }, { label: ')', main: { t: ')' }, ctrl: 'CTRL_RIGHT_PAREN', red: '{ }' }],
      digit('0'),
-     { label: '·', main: { t: '.' }, red: 'capture', ctrl: { no: '„capture“ gibt es nur direkt am Rechner.' }, dark: true },
+     { label: '·', main: { t: '.' }, red: 'capture', ctrl: { no: 'Use the capture shortcut directly on the calculator.' }, dark: true },
      { label: '(−)', main: 'NEG', ctrl: 'CTRL_NEG', red: 'ans', dark: true },
      { label: 'enter', main: 'ENTER', ctrl: 'CTRL_ENTER', red: '≈' }]
   ];
@@ -66,7 +66,7 @@ const KEYPAD = (() => {
      { label: '⚑', main: 'FLAG', ctrl: 'CTRL_FLAG' }],
     [{ label: ',', main: { t: ',' } }, ...[...'opqrstu'].map(letter), { label: '↵', main: 'NEW_LINE' }],
     [null, letter('v'), letter('w'), { ...letter('x'), dark: true }, { ...letter('y'), dark: true }, { ...letter('z'), dark: true },
-     { label: '⎵', main: { t: ' ' }, ctrl: 'CTRL_SPACE', ctrlLabel: '_', title: 'Leerzeichen · ctrl: Unterstrich', span: 2 }]
+     { label: '⎵', main: { t: ' ' }, ctrl: 'CTRL_SPACE', ctrlLabel: '_', title: 'Space · Ctrl: underscore', span: 2 }]
   ];
 
   const ICONS = {

@@ -21,7 +21,7 @@ const CTL = (() => {
     open = true; hash = null; hasFrame = false; lastImage = null; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, source.width, source.height); paint();
     document.body.classList.add('ctl'); view.hidden = false;
     updateToolbar();
-    setMsg('Verbinde …'); renderSaved(); check(); status(); focusKbd();
+    setMsg('Connecting …'); renderSaved(); check(); status(); focusKbd();
     live(++gen);
   }
   function hide(){
@@ -45,7 +45,7 @@ const CTL = (() => {
       if (document.hidden && !recorder.active) { await sleep(400); continue; }
       if (!calcReady()) {
         hash = null;
-        setMsg(S.calc.state === 'error' ? S.calc.message : S.calc.state === 'connecting' ? 'Verbinde …' : 'Kein Rechner. Kabel einstecken und Rechner einschalten.');
+        setMsg(S.calc.state === 'error' ? S.calc.message : S.calc.state === 'connecting' ? 'Connecting …' : 'No calculator connected. Plug in the USB cable and turn on the calculator.');
         await sleep(400); continue;
       }
       try {
@@ -87,7 +87,7 @@ const CTL = (() => {
      Gesammelt und nacheinander gesendet. Schlägt etwas fehl, wird der Rest verworfen – nie wiederholt. */
   function press(keys){
     if (!open) return;
-    if (typing) return toast('Gerade wird eine Formel getippt – zuerst „Stopp“.');
+    if (typing) return toast('Stop the current formula before typing again.');
     if (!calcReady()) return;
     if (queue.length > 200) return;
     queue.push(...keys); active(); flush();
@@ -140,7 +140,7 @@ const CTL = (() => {
     if (!m) return press([name]);
     const combined = m + '_' + name;
     if (COMBOS.has(combined)) return press([combined]);
-    toast(m.toLowerCase() + ' + diese Taste gibt es nicht.');
+    toast(m.toLowerCase() + ' + this key is unavailable.');
   }
   const COMBOS = new Set(['CTRL_ESC', 'CTRL_TAB', 'CTRL_HOME', 'CTRL_MENU', 'CTRL_CLICK', 'CTRL_ENTER', 'CTRL_VAR', 'CTRL_CATALOG', 'CTRL_SQUARE', 'CTRL_NEG', 'CTRL_E_POWER',
     'CTRL_LEFT', 'CTRL_RIGHT', 'CTRL_UP', 'CTRL_DOWN', 'CTRL_BACK_SPACE', 'CTRL_SPACE', ...'BCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').map(c => 'CTRL_' + c),
@@ -165,17 +165,17 @@ const CTL = (() => {
     else if (m === 'SHIFT') action = def.shift || (def.letter ? { t: def.letter.toUpperCase() } : def.main);
     else if (caps && def.letter) action = { t: def.letter.toUpperCase() };
     if (mod) setMod(null);
-    if (!action) toast('ctrl + diese Taste gibt es nicht.');
+    if (!action) toast('ctrl + this key is unavailable.');
     else run(action, button);
     focusKbd();
   }
   async function run(a, button){
     if (typeof a === 'string') return press([a]);
     if (a.t) return press([...a.t].map(c => ({ cp: c.codePointAt(0) })));
-    if (a.mod === 'CAPS') { caps = !caps; setMod(null); return toast(caps ? 'CAPS ein' : 'CAPS aus'); }
+    if (a.mod === 'CAPS') { caps = !caps; setMod(null); return toast(caps ? 'CAPS on' : 'CAPS off'); }
     if (a.no) return toast(a.no);
     if (a.pick) return showPick(a.pick, button);
-    if (a.off) { if (confirm('Rechner ausschalten? Wieder einschalten geht nur am Rechner selbst.')) press(['CTRL_ON']); return focusKbd(); }
+    if (a.off) { if (confirm('Turn off the calculator? Use its power button to turn it on again.')) press(['CTRL_ON']); return focusKbd(); }
     if (a.seq) for (const [i, k] of a.seq.entries()) {
       if (i) await sleep(450);                       // der Rechner muss die neue Seite erst zeigen
       await sendKeys([typeof k === 'string' ? k : { cp: k.t.codePointAt(0) }]);
@@ -268,7 +268,7 @@ const CTL = (() => {
       if (text.trim()) try { r = await api('calcCheck', { text, ...opts() }); } catch (e) {}
       if (no !== checkNo) return;
       info.classList.toggle('err', r.bad.length > 0);
-      info.textContent = r.bad.length ? 'Kann der Rechner nicht tippen: ' + r.bad.join(' ') : r.count ? plural(r.count, 'Taste', 'Tasten') : '';
+      info.textContent = r.bad.length ? 'The calculator cannot type: ' + r.bad.join(' ') : r.count ? plural(r.count, 'keystroke', 'keystrokes') : '';
     }, 120);
   }
   // „Senden“ hängt nicht von der Vorschau ab – unbekannte Zeichen weist calcType selbst ab, bevor etwas getippt wird
@@ -281,7 +281,7 @@ const CTL = (() => {
     typing = true; queue = []; bar.value = 0; bar.hidden = false; status(); active();
     try {
       const r = await api('calcType', { text: area.value, ...opts() });
-      toast(r.stopped ? `Gestoppt nach ${r.done} von ${r.total} Tasten.` : 'Auf dem Rechner eingetippt.');
+      toast(r.stopped ? `Stopped after ${r.done} of ${r.total} keystrokes.` : 'Typed on the calculator.');
     } catch (e) { error(e); }
     typing = false; bar.hidden = true; status(); active(); focusKbd();
   }
@@ -302,7 +302,7 @@ const CTL = (() => {
   function renderSaved(){
     const list = saved();
     $('#flist').replaceChildren(...list.map((f, i) => {
-      const row = el('div', 'fitem', `<span class="nm">${esc(f.text.replace(/\n/g, ' ⏎ '))}</span><button class="x" title="Entfernen">×</button>`);
+      const row = el('div', 'fitem', `<span class="nm">${esc(f.text.replace(/\n/g, ' ⏎ '))}</span><button class="x" title="Remove saved formula">×</button>`);
       row.title = f.text;
       row.addEventListener('click', e => {
         if (e.target.closest('.x')) return store(saved().filter((_, j) => j !== i));
@@ -310,7 +310,7 @@ const CTL = (() => {
       });
       return row;
     }));
-    if (!list.length) $('#flist').append(el('div', 'fempty', 'Noch keine gespeicherten Formeln.'));
+    if (!list.length) $('#flist').append(el('div', 'fempty', 'No saved formulas yet.'));
   }
   $('#fsave').addEventListener('click', () => {
     const text = area.value.trim(); if (!text) return;
@@ -320,18 +320,18 @@ const CTL = (() => {
   /* ---------- Kopfzeile ---------- */
   $('#ctlback').addEventListener('click', hide);
   const png = () => {
-    if (!hasFrame) throw new Error('Es ist noch kein Bild vom Rechner da.');
+    if (!hasFrame) throw new Error('The calculator has not sent an image yet.');
     renderBig(source);
     return big.toDataURL('image/png');
   };
-  $('#shotcopy').addEventListener('click', async () => { try { await api('screenshotCopy', { png: png() }); toast('Bildschirm in die Zwischenablage kopiert.'); } catch (e) { error(e); } focusKbd(); });
-  $('#shotsave').addEventListener('click', async () => { try { const n = await api('screenshotSave', { png: png() }); if (n) toast(`Gespeichert: ${n}`); } catch (e) { error(e); } focusKbd(); });
+  $('#shotcopy').addEventListener('click', async () => { try { await api('screenshotCopy', { png: png() }); toast('Screen image copied to the clipboard.'); } catch (e) { error(e); } focusKbd(); });
+  $('#shotsave').addEventListener('click', async () => { try { const n = await api('screenshotSave', { png: png() }); if (n) toast(`Saved: ${n}`); } catch (e) { error(e); } focusKbd(); });
 
   let recClock = null, recBusy = false;
   function recLabel(){
     const b = $('#rec'), t = recorder.seconds;
     b.classList.toggle('on', recorder.active);
-    b.textContent = recorder.active ? `■ Stoppen ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : '● Aufnehmen';
+    b.textContent = recorder.active ? `■ Stop ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : '● Record';
   }
   async function toggleRecording(){
     if (recBusy) return;
@@ -341,10 +341,10 @@ const CTL = (() => {
         clearInterval(recClock);
         const done = recorder.stop(api); recLabel();
         const name = await done;
-        if (name) toast(`Aufnahme gespeichert: ${name}`);
+        if (name) toast(`Recording saved: ${name}`);
       } else {
-        if (!hasFrame) throw new Error('Es ist noch kein Bild vom Rechner da.');
-        await recorder.start(api, e => { toast('Aufnahme gestört: ' + e.message); toggleRecording(); });
+        if (!hasFrame) throw new Error('The calculator has not sent an image yet.');
+        await recorder.start(api, e => { toast('Recording error: ' + e.message); toggleRecording(); });
         recClock = setInterval(recLabel, 500); recLabel(); active();
       }
     } catch (e) { error(e); recLabel(); }

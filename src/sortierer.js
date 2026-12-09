@@ -8,9 +8,9 @@ const SORT = (() => {
     'Calculator': ['×÷', '#6b6f9e'], 'Graphs': ['ƒ', '#2f8fe0'], 'Geometry': ['△', '#2b5cab'],
     'Lists & Spreadsheet': ['▦', '#0f9c8c'], 'Data & Statistics': ['▮▮', '#c23a98'], 'Notes': ['≡', '#ec8424'],
     'Python': ['Py', '#3a76b8'], 'PythonShell': ['>>>', '#3a76b8'], 'Program Editor': ['{ }', '#7a7f87'],
-    'Question': ['?', '#8e5bd0'], 'Vernier DataQuest': ['◔', '#6ea728'], 'ScriptApp': ['Lua', '#7a7f87'], 'Leer': ['·', '#a1a1a6']
+    'Question': ['?', '#8e5bd0'], 'Vernier DataQuest': ['◔', '#6ea728'], 'ScriptApp': ['Lua', '#7a7f87'], 'Empty': ['·', '#a1a1a6']
   };
-  const APP_NAME = { PythonShell: 'Python-Shell', ScriptApp: 'Widget', Leer: 'Leere Seite' };
+  const APP_NAME = { PythonShell: 'Python Shell', ScriptApp: 'Widget', Empty: 'Blank Page' };
   const appName = a => APP_NAME[a] || a;
 
   let open = false, doc = null, probs = [], sel = new Set(), anchor = null, hist = [], pos = -1, saved = '', busy = false;
@@ -35,7 +35,7 @@ const SORT = (() => {
     const n = new Map(); for (const g of p.pages) n.set(g.src[0], (n.get(g.src[0]) || 0) + 1);
     return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? p.orig;
   }
-  const origName = i => (doc.problems[i] && !/^Problem \d+$/.test(doc.problems[i].name)) ? `„${doc.problems[i].name}“` : `Problem ${i + 1}`;
+  const origName = i => (doc.problems[i] && !/^Problem \d+$/.test(doc.problems[i].name)) ? `“${doc.problems[i].name}”` : `Problem ${i + 1}`;
 
   /* ---------- Rückgängig ---------- */
   function snapshot(){
@@ -60,7 +60,7 @@ const SORT = (() => {
   async function show(path){
     if (open && doc && doc.path === path) return;
     if (open && !await askSave()) return;
-    setBusy('Lese das Dokument …');
+    setBusy('Reading document …');
     open = true; document.body.classList.add('srt'); view.hidden = false; updateToolbar();
     list.replaceChildren(); $('#srttitle').textContent = base(path); $('#srtwhere').textContent = '';
     try {
@@ -83,25 +83,25 @@ const SORT = (() => {
   // true: weiter (gesichert oder verworfen), false: abbrechen
   async function askSave(){
     if (!dirty()) return true;
-    const r = await dialog({ title: 'Änderungen sichern?', html: `Die neue Reihenfolge in „${esc(doc.name)}“ ist noch nicht gesichert.`,
-      buttons: [{ label: 'Nicht sichern', value: 'drop' }, { label: 'Abbrechen', value: false }, { label: 'Sichern', value: 'save', primary: true }] });
+    const r = await dialog({ title: 'Save changes?', html: `Save the new order in “${esc(doc.name)}”?`,
+      buttons: [{ label: 'Discard', value: 'drop' }, { label: 'Cancel', value: false }, { label: 'Save', value: 'save', primary: true }] });
     if (r === 'drop') return true;
     if (r === 'save') return save(false);
     return false;
   }
   async function save(asCopy){
     if (!doc || busy) return false;
-    if (!asCopy && !dirty()) { toast('Keine Änderungen zu sichern.'); return true; }
+    if (!asCopy && !dirty()) { toast('There are no changes to save.'); return true; }
     const pl = plan();
-    if (!pl.length) { await error(new Error('Ein Dokument braucht mindestens eine Seite.')); return false; }
+    if (!pl.length) { await error(new Error('A document needs at least one page.')); return false; }
     const empty = probs.filter(p => !p.pages.length).length;
-    setBusy(asCopy ? 'Sichere eine Kopie …' : doc.onCalc ? 'Sichere auf dem Rechner …' : 'Sichere …');
+    setBusy(asCopy ? 'Saving a copy …' : doc.onCalc ? 'Saving to the calculator …' : 'Saving …');
     try {
       const r = await api('docSave', { token: doc.token, path: doc.path, plan: pl, asCopy });
-      const where = r.onCalc ? ' auf dem Rechner' : '';
+      const where = r.onCalc ? ' to the calculator' : '';
       fromDoc(r); allPagesEver = allPages(); render();
-      toast(asCopy ? `Kopie „${r.name}“${where} gesichert.` : `„${r.name}“${where} gesichert. Das Original liegt unter „Sicherungen“.`);
-      if (empty) setTimeout(() => toast(plural(empty, 'leeres Problem wurde', 'leere Probleme wurden') + ' weggelassen.'), 2700);
+      toast(asCopy ? `Saved a copy of “${r.name}”${where}.` : `Saved “${r.name}”${where}. The original is in Backups.`);
+      if (empty) setTimeout(() => toast(plural(empty, 'empty problem was', 'empty problems were') + ' skipped.'), 2700);
       return true;
     } catch (e) { await error(e); return false; }
     finally { setBusy(''); }
@@ -118,43 +118,43 @@ const SORT = (() => {
   function render(){
     if (!doc) return;
     $('#srttitle').textContent = doc.name;
-    $('#srtwhere').textContent = doc.onCalc ? 'auf dem Rechner' : 'auf dem Computer';
+    $('#srtwhere').textContent = doc.onCalc ? 'on the calculator' : 'on the computer';
     const keepScroll = body.scrollTop;
     list.replaceChildren();
     probs.forEach((p, pi) => {
       const sec = el('section', 'prb'); sec.dataset.pid = p.id;
       const b = baseOf(p);
-      sec.innerHTML = `<div class="phd" draggable="true" title="Ziehen, um das Problem zu verschieben"><span class="grip">⋮⋮</span>
-        <span class="pname" title="Klicken zum Umbenennen">${esc(p.name || 'Problem ' + (pi + 1))}</span>
-        <span class="pcount">${plural(p.pages.length, 'Seite', 'Seiten')}</span>
-        <button class="pdel" title="Problem mit allen Seiten entfernen">Problem entfernen</button></div><div class="pgrid"></div>`;
+      sec.innerHTML = `<div class="phd" draggable="true" title="Drag to move the problem"><span class="grip">⋮⋮</span>
+        <span class="pname" title="Click to rename">${esc(p.name || 'Problem ' + (pi + 1))}</span>
+        <span class="pcount">${plural(p.pages.length, 'page', 'pages')}</span>
+        <button class="pdel" title="Remove this problem and its pages">Remove Problem</button></div><div class="pgrid"></div>`;
       const grid = sec.querySelector('.pgrid');
-      if (!p.pages.length) grid.appendChild(el('div', 'pempty', 'Seiten hierher ziehen'));
+      if (!p.pages.length) grid.appendChild(el('div', 'pempty', 'Drop pages here'));
       p.pages.forEach((g, gi) => {
         const t = el('div', 'tile' + (sel.has(g.id) ? ' sel' : ''));
         t.draggable = true; t.dataset.id = g.id; t.tabIndex = -1;
         const guest = g.src[0] !== b;
         const moved = g.src[0] !== pi || g.src[1] !== gi;
-        t.title = `Vorher Seite ${g.src[0] + 1}.${g.src[1] + 1}` + (guest ? `\nStammt aus ${origName(g.src[0])}: ihre Variablen bleiben dort.` : '');
+        t.title = `Previously page ${g.src[0] + 1}.${g.src[1] + 1}` + (guest ? `\nFrom ${origName(g.src[0])}. Its variables stay there.` : '');
         t.innerHTML = `<div class="th">${g.apps.map(badge).join('')}<span>${esc(g.apps.map(appName).join(' + '))}</span></div>
-          <div class="tx">${esc(g.text || '')}</div>${guest ? '<span class="guest">⚠ Variablen</span>' : ''}<span class="tn${moved ? ' mv' : ''}">${pi + 1}.${gi + 1}</span>`;
+          <div class="tx">${esc(g.text || '')}</div>${guest ? '<span class="guest">⚠ Variables</span>' : ''}<span class="tn${moved ? ' mv' : ''}">${pi + 1}.${gi + 1}</span>`;
         grid.appendChild(t);
       });
       list.appendChild(sec);
     });
-    const zone = el('div', '', '+ Neues Problem <small>– klicken oder Seiten hierher ziehen</small>'); zone.id = 'srtnewzone';
+    const zone = el('div', '', '+ New Problem <small>Click or drop pages here</small>'); zone.id = 'srtnewzone';
     list.appendChild(zone);
     body.scrollTop = keepScroll;
     renderInfo();
   }
   function renderInfo(){
     const n = allPages().length, guests = probs.reduce((k, p) => { const b = baseOf(p); return k + p.pages.filter(g => g.src[0] !== b).length; }, 0);
-    const parts = [`${plural(probs.filter(p => p.pages.length).length, 'Problem', 'Probleme')} · ${plural(n, 'Seite', 'Seiten')}`];
-    if (sel.size) parts.push(`${sel.size} ausgewählt`);
-    parts.push(dirty() ? '<b>Nicht gesichert</b>' : 'Gesichert');
+    const parts = [`${plural(probs.filter(p => p.pages.length).length, 'problem', 'problems')} · ${plural(n, 'page', 'pages')}`];
+    if (sel.size) parts.push(`${sel.size} selected`);
+    parts.push(dirty() ? '<b>Unsaved changes</b>' : 'Saved');
     let html = parts.map(x => `<span>${x}</span>`).join('');
-    if (doc.onCalc) html += '<span>Ist das Dokument auf dem Rechner geöffnet, dort vorher schließen.</span>';
-    if (guests) html += `<span class="warn">⚠ ${plural(guests, 'Seite stammt', 'Seiten stammen')} aus einem anderen Problem. Variablen wandern nicht mit – Rechnungen darauf eventuell neu ausführen.</span>`;
+    if (doc.onCalc) html += '<span>Close the document on the calculator before saving it here.</span>';
+    if (guests) html += `<span class="warn">⚠ ${plural(guests, 'page came', 'pages came')} from another problem. Variables stay in the original problem. You may need to recalculate.</span>`;
     info.innerHTML = html;
     setBusy(busy ? $('#srtbusy span').textContent : '');
   }
@@ -190,14 +190,14 @@ const SORT = (() => {
     const set = new Set(ids);
     change(() => { for (const p of probs) p.pages = p.pages.filter(g => !set.has(g.id)); });
     sel.clear(); updateSel();
-    toast(`${plural(ids.length, 'Seite', 'Seiten')} entfernt – mit ${kl('⌘Z')} rückgängig machen.`);
+    toast(`${plural(ids.length, 'page', 'pages')} removed. Undo with ${kl('⌘Z')}.`);
   }
   function removeProblem(pid){
     const p = probs.find(x => x.id === pid); if (!p) return;
     change(() => { probs = probs.filter(x => x !== p); });
     for (const g of p.pages) sel.delete(g.id);
     updateSel();
-    toast(`Problem mit ${plural(p.pages.length, 'Seite', 'Seiten')} entfernt – mit ${kl('⌘Z')} rückgängig machen.`);
+    toast(`Problem with ${plural(p.pages.length, 'page', 'pages')} removed. Undo with ${kl('⌘Z')}.`);
   }
   function moveProblem(pid, idx){
     const i = probs.findIndex(p => p.id === pid); if (i < 0) return;
@@ -282,20 +282,20 @@ const SORT = (() => {
     const t = e.target.closest('.tile'), sec = e.target.closest('.prb');
     if (t) {
       const ids = allPages().filter(g => sel.has(g.id)).map(g => g.id), cur = pageById(ids[0]).p;
-      const n = ids.length === 1 ? 'Seite' : `${ids.length} Seiten`;
-      const items = [{ label: `${n} in neues Problem`, run: () => newProblem(ids) }, '-'];
-      probs.forEach((p, i) => { if (p !== cur || ids.some(id => pageById(id).p !== p)) items.push({ label: `Ans Ende von ${p.name || 'Problem ' + (i + 1)}`, run: () => movePages(ids, p.id, p.pages.length) }); });
-      items.push('-', { label: 'Eine Stelle nach vorn', key: '⌥←', run: () => nudge(-1) }, { label: 'Eine Stelle nach hinten', key: '⌥→', run: () => nudge(1) },
-        '-', { label: `${n} entfernen`, key: '⌫', run: () => removePages(ids) });
+      const n = ids.length === 1 ? 'Page' : 'Pages';
+      const items = [{ label: `Move ${n} to New Problem`, run: () => newProblem(ids) }, '-'];
+      probs.forEach((p, i) => { if (p !== cur || ids.some(id => pageById(id).p !== p)) items.push({ label: `Move to End of ${p.name || 'Problem ' + (i + 1)}`, run: () => movePages(ids, p.id, p.pages.length) }); });
+      items.push('-', { label: 'Move One Step Earlier', key: '⌥←', run: () => nudge(-1) }, { label: 'Move One Step Later', key: '⌥→', run: () => nudge(1) },
+        '-', { label: `Remove ${n}`, key: '⌫', run: () => removePages(ids) });
       return sortMenu(items, e.clientX, e.clientY);
     }
     if (sec) {
       const pid = +sec.dataset.pid, i = probs.findIndex(p => p.id === pid);
-      return sortMenu([{ label: 'Umbenennen', run: () => rename(pid) }, '-',
-        { label: 'Nach oben', off: i === 0, run: () => moveProblem(pid, i - 1) }, { label: 'Nach unten', off: i === probs.length - 1, run: () => moveProblem(pid, i + 2) },
-        '-', { label: 'Problem entfernen', run: () => removeProblem(pid) }], e.clientX, e.clientY);
+      return sortMenu([{ label: 'Rename', run: () => rename(pid) }, '-',
+        { label: 'Move Up', off: i === 0, run: () => moveProblem(pid, i - 1) }, { label: 'Move Down', off: i === probs.length - 1, run: () => moveProblem(pid, i + 2) },
+        '-', { label: 'Remove Problem', run: () => removeProblem(pid) }], e.clientX, e.clientY);
     }
-    sortMenu([{ label: 'Neues Problem', run: () => newProblem() }, { label: 'Alle Seiten auswählen', key: '⌘A', run: selectAll }], e.clientX, e.clientY);
+    sortMenu([{ label: 'New Problem', run: () => newProblem() }, { label: 'Select All Pages', key: '⌘A', run: selectAll }], e.clientX, e.clientY);
   });
   function selectAll(){ sel = new Set(allPages().map(g => g.id)); updateSel(); }
 
@@ -415,6 +415,6 @@ const SORT = (() => {
     canRedo: () => open && pos < hist.length - 1 && !busy,
     canCopy: () => open && !!doc && !busy,
     // Ist die Datei auf dem Rechner und dieser weg, lässt sich nur eine Kopie sichern – aber nicht dort
-    statusChanged(){ if (open && doc && doc.onCalc && !calcReady()) toast('Rechner getrennt. Sichern geht erst wieder, wenn er verbunden ist.'); }
+    statusChanged(){ if (open && doc && doc.onCalc && !calcReady()) toast('Calculator disconnected. Reconnect it to save changes.'); }
   };
 })();

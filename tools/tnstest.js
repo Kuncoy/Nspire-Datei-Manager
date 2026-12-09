@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const T = require('../electron/tns');
 
 const dir = process.argv[2];
-if (!dir) { console.log('Aufruf: npm run test:tns -- <Ordner mit .tns-Dateien>'); process.exit(2); }
+if (!dir) { console.log('Usage: npm run test:tns -- <folder with .tns files>'); process.exit(2); }
 const files = [];
 (function walk(d){ for (const n of fs.readdirSync(d)) { const p = path.join(d, n); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.tns$/i.test(n)) files.push(p); } })(dir);
 let bad = 0;
@@ -21,9 +21,9 @@ for (const f of files) {
     const round = back.problems.every((p, i) => p.xml === d.problems[i].xml);
     const ok = same && round;
     if (!ok) bad++;
-    console.log(`${ok ? '✔' : '✘'} ${name}: ${o.length} Problem(e), ${o.reduce((n, p) => n + p.pages.length, 0)} Seiten` +
-      (same ? '' : ' – unverändert nicht gleich') + (round ? '' : ' – hin und zurück nicht gleich'));
+    console.log(`${ok ? '✔' : '✘'} ${name}: ${o.length} problem(s), ${o.reduce((n, p) => n + p.pages.length, 0)} page(s)` +
+      (same ? '' : ' – unchanged save differs') + (round ? '' : ' – round trip differs'));
   } catch (e) { bad++; console.log(`✘ ${name}: ${e.message}`); }
 }
-console.log(files.length ? (bad ? `\n✘ ${bad} von ${files.length} Dateien fehlerhaft` : `\n✔ Alle ${files.length} Dateien in Ordnung`) : 'Keine .tns-Dateien gefunden.');
+console.log(files.length ? (bad ? `\n✘ ${bad} of ${files.length} files failed` : `\n✔ All ${files.length} files passed`) : 'No .tns files found.');
 process.exit(bad ? 1 : 0);

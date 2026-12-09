@@ -1,7 +1,7 @@
-# Baut die Installer für macOS (.dmg) und Windows (.exe).
-# - Bei jedem Push auf main: Test + Build, Dateien als „Artifacts“ am Workflow-Lauf.
-# - Bei einem Tag wie v1.0.0: zusätzlich ein GitHub-Release mit den Installern.
-name: Installer bauen
+# Builds installers for macOS (.dmg) and Windows (.exe).
+# Pushes to main run tests and attach installers as workflow artifacts.
+# Version tags also create a GitHub release.
+name: Build installers
 
 on:
   push:
@@ -33,13 +33,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Selbsttest der Dateibefehle
+      - name: Run app tests
         run: npm test
-      - name: Installer bauen
+      - name: Build installers
         run: npm run dist:${{ matrix.target }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-      - name: USB-Bibliothek in der fertigen App prüfen
+      - name: Check USB library in packaged app
         shell: bash
         run: node tools/usbsmoke.js dist/${{ matrix.target == 'win' && 'win-unpacked' || 'mac-arm64' }}
       - uses: actions/upload-artifact@v4
@@ -48,8 +48,7 @@ jobs:
           path: ${{ matrix.files }}
           if-no-files-found: error
 
-  # Läuft auch, wenn ein Build fehlschlägt (z. B. kein freier Mac bei GitHub):
-  # dann kommen nur die fertigen Installer ins Release.
+  # Publish whichever installers built successfully.
   release:
     if: always() && startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -61,30 +60,22 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          name: Nspire Datei-Manager ${{ github.ref_name }}
+          name: Nspire File Manager ${{ github.ref_name }}
           files: installer/*
           fail_on_unmatched_files: false
           body: |
-            ## Installieren
+            ## Install
 
-            **Mac (Apple-Chip M1/M2/M3/M4):** `Nspire-Datei-Manager-…-mac-arm64.dmg`
-            **Mac (Intel):** `Nspire-Datei-Manager-…-mac-x64.dmg`
-            DMG öffnen und die App in den Ordner „Programme“ ziehen.
-            Beim ersten Start blockiert macOS die App, weil sie nicht bei Apple registriert ist:
-            Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“.
+            - **Mac with Apple silicon** uses `Nspire-Datei-Manager-…-mac-arm64.dmg`.
+            - **Mac with Intel** uses `Nspire-Datei-Manager-…-mac-x64.dmg`.
+            - **Windows (x64)** uses `Nspire-Datei-Manager-…-win-x64.exe`.
 
-            **Windows:** `Nspire-Datei-Manager-…-win-x64.exe`
-            Installer starten. Zeigt Windows „Der Computer wurde durch Windows geschützt“,
-            auf „Weitere Informationen“ → „Trotzdem ausführen“ klicken.
-            Für die Verbindung zum Rechner ist unter Windows 10/11 kein zusätzlicher Treiber nötig.
+            On macOS, open the DMG and drag the app to Applications. If macOS blocks the first launch, review the app in **System Settings → Privacy & Security**.
 
-            ## Neu in 1.3.0: Seitensortierer
-            Seiten und Probleme eines .tns-Dokuments ordnen, zwischen Problemen verschieben, umbenennen und entfernen –
-            auf dem Computer und direkt auf dem Rechner. Vor dem Sichern wird das Original gesichert.
-            Alle Änderungen: CHANGELOG.md
+            On Windows, run the installer. Windows 10 and 11 use the built-in WinUSB driver for the calculator.
 
-            ## Rechner verbinden
-            TI-Nspire CX II / CX II-T / CX II CAS per USB anschließen und einschalten – jederzeit, auch bei laufender App.
-            Er erscheint links unter „Rechner“; Abziehen ist jederzeit möglich.
-            Die App belegt den Rechner nur während einer Übertragung. Ist die TI-Nspire-Software geöffnet,
-            wartet die App, bis sie geschlossen wird.
+            ## Connect the calculator
+
+            Plug in your TI-Nspire CX II, CX II-T, or CX II CAS over USB and turn it on. It appears under **Calculator** in the sidebar. If TI-Nspire Student Software is open, quit it to release the connection.
+
+            See the [changelog](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md) for changes by version.

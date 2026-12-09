@@ -45,11 +45,11 @@ const ui = p => p.split(path.sep).join('/');               // Pfade für die Obe
 const same = (a, b) => path.relative(a, b) === '';
 
 function checked(p){
-  if (typeof p !== 'string') throw new UserError('Ungültiger Pfad.');
+  if (typeof p !== 'string') throw new UserError('Invalid path.');
   const abs = path.resolve(p), root = rootDir();
   const rel = path.relative(root, abs);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new UserError('Zugriff ist nur innerhalb des Arbeitsordners erlaubt.');
-  if (!fs.existsSync(abs)) throw new UserError(`„${path.basename(abs)}“ wurde nicht gefunden.`);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new UserError('Access is limited to the working folder.');
+  if (!fs.existsSync(abs)) throw new UserError(`“${path.basename(abs)}” was not found.`);
   return abs;
 }
 const isRoot = p => same(p, rootDir());
@@ -58,7 +58,7 @@ const inside = (child, parent) => { const r = path.relative(parent, child); retu
 function validName(n){
   n = String(n || '').trim();
   if (!n || /[\\/:*?"<>|]/.test(n) || n.startsWith('.') || n.endsWith('.') || Buffer.byteLength(n) > 255)
-    throw new UserError('Ungültiger Name. Nicht erlaubt sind \\ / : * ? " < > | sowie ein Punkt am Anfang oder Ende.');
+    throw new UserError('Invalid name. Avoid \\ / : * ? " < > | and any leading or trailing dot.');
   return n;
 }
 
@@ -94,8 +94,8 @@ async function transfer(paths, destP, copy){
   const dest = checked(destP), out = [];
   for (const p of paths) {
     const src = checked(p);
-    if (isRoot(src)) throw new UserError('Der Arbeitsordner selbst kann nicht verschoben werden.');
-    if (same(src, dest) || inside(dest, src)) throw new UserError(`„${path.basename(src)}“ kann nicht in sich selbst ${copy ? 'kopiert' : 'verschoben'} werden.`);
+    if (isRoot(src)) throw new UserError('The working folder itself cannot be moved.');
+    if (same(src, dest) || inside(dest, src)) throw new UserError(`“${path.basename(src)}” cannot be ${copy ? 'copied' : 'moved'} into itself.`);
     if (!copy && same(path.dirname(src), dest)) { out.push(ui(src)); continue; }
     const t = unique(dest, path.basename(src));
     copy ? await copyAny(src, t) : await moveAny(src, t);
@@ -110,7 +110,7 @@ async function transferCalc(paths, destP, copy){
   const local = paths.map(p => {
     if (isCalc(p)) return p;
     const src = checked(p);
-    if (isRoot(src)) throw new UserError('Der Arbeitsordner selbst kann nicht übertragen werden.');
+    if (isRoot(src)) throw new UserError('The working folder itself cannot be transferred.');
     return src;
   });
   const r = await calc.call('transfer', { paths: local, dest, copy });
@@ -121,14 +121,14 @@ async function transferCalc(paths, destP, copy){
 const uploadPaths = (list, dest) => calc.call('upload', { files: list.map(p => path.resolve(String(p))), dest });
 
 function needPaths(a){
-  if (!Array.isArray(a.paths) || !a.paths.length) throw new UserError('Keine Objekte ausgewählt.');
+  if (!Array.isArray(a.paths) || !a.paths.length) throw new UserError('No items selected.');
   return a.paths.map(checked);
 }
 
 /* ---------- Bildschirmaufnahme ----------
    Die Daten laufen während der Aufnahme in eine Zwischendatei; am Ende fragt die App, wohin damit. */
 let recording = null;
-const stampName = () => 'Rechner ' + new Date().toLocaleString('sv-SE').replace(/:/g, '.');
+const stampName = () => 'Calculator ' + new Date().toLocaleString('sv-SE').replace(/:/g, '.');
 function videoDir(){
   if (SELFTEST_ROOT) return rootDir();
   try { return app.getPath('videos'); } catch { return rootDir(); }
@@ -143,7 +143,7 @@ function rescueRecording(){
   try {
     if (fs.statSync(recording.file).size) moveFile(recording.file, path.join(videoDir(), `${stampName()}.${recording.ext}`));
     else fs.unlinkSync(recording.file);
-  } catch (e) { console.error('[aufnahme]', e.message); }
+  } catch (e) { console.error('[recording]', e.message); }
   recording = null;
 }
 
@@ -161,19 +161,19 @@ const handlers = {
       const installed = app.getVersion();
       let update;
       try { update = await findUpdate(installed, (url, options) => net.fetch(url, options)); }
-      catch { throw new UserError('Die Suche nach Updates ist fehlgeschlagen. Prüfe die Internetverbindung und versuche es erneut.'); }
+      catch { throw new UserError('Could not check for updates. Check your internet connection and try again.'); }
       if (!win || win.isDestroyed()) return;
-      const title = 'Nach Updates suchen';
+      const title = 'Check for Updates';
       if (!update) {
-        await dialog.showMessageBox(win, { type: 'info', title, message: 'Die App ist auf dem neuesten Stand.', detail: `Installierte Version ${installed}` });
+        await dialog.showMessageBox(win, { type: 'info', title, message: 'The app is up to date.', detail: `Installed version ${installed}` });
         return;
       }
       const { response } = await dialog.showMessageBox(win, {
-        type: 'info', title, message: `Version ${update.version} ist verfügbar.`,
+        type: 'info', title, message: `Version ${update.version} is available.`,
         detail: update.download
-          ? `Installierte Version ${installed}. Der Installer stammt aus dem offiziellen GitHub-Repository von HaserAi. Beende die App, bevor du den Installer öffnest.`
-          : `Installierte Version ${installed}. Die verfügbaren Installer findest du im offiziellen GitHub-Repository von HaserAi.`,
-        buttons: ['Später', update.download ? 'Installer herunterladen' : 'Release öffnen'],
+          ? `Installed version ${installed}. The installer comes from the original GitHub repository. Quit the app before opening it.`
+          : `Installed version ${installed}. See the original GitHub release for available installers.`,
+        buttons: ['Later', update.download ? 'Download Installer' : 'Open Release'],
         defaultId: 0, cancelId: 0
       });
       if (response === 1) await shell.openExternal(update.url);
@@ -190,7 +190,7 @@ const handlers = {
   async root(){ const r = rootDir(); return { path: ui(r), name: path.basename(r) }; },
 
   async chooseRoot(){
-    const r = await dialog.showOpenDialog(win, { title: 'Arbeitsordner wählen', buttonLabel: 'Auswählen', defaultPath: rootDir(),
+    const r = await dialog.showOpenDialog(win, { title: 'Choose Working Folder', buttonLabel: 'Select', defaultPath: rootDir(),
       properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return null;
     saveSettings({ root: r.filePaths[0] });
@@ -212,12 +212,12 @@ const handlers = {
   async screenshotCopy(a){
     const png = nativeImage.createFromDataURL(String(a.png)).toPNG();
     await clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })]);
-    if (!await clipboard.has('image/png')) throw new UserError('Das Bild konnte nicht in die Zwischenablage kopiert werden.');
+    if (!await clipboard.has('image/png')) throw new UserError('Could not copy the image to the clipboard.');
     return true;
   },
   async screenshotSave(a){
     const stamp = new Date().toLocaleString('sv-SE').replace(/:/g, '.');
-    const r = await dialog.showSaveDialog(win, { title: 'Bildschirm speichern', defaultPath: path.join(rootDir(), `Rechner ${stamp}.png`),
+    const r = await dialog.showSaveDialog(win, { title: 'Save Screen Image', defaultPath: path.join(rootDir(), `Calculator ${stamp}.png`),
       filters: [{ name: 'PNG-Bild', extensions: ['png'] }] });
     if (r.canceled || !r.filePath) return null;
     await fsp.writeFile(r.filePath, nativeImage.createFromDataURL(String(a.png)).toPNG());
@@ -234,20 +234,20 @@ const handlers = {
     return true;
   },
   async recChunk(a){
-    if (!recording) throw new UserError('Es läuft keine Aufnahme.');
+    if (!recording) throw new UserError('No recording is in progress.');
     await fsp.appendFile(recording.file, Buffer.from(a.data));
     return true;
   },
   async recStop(){
     const r = recording; if (!r) return null;
     if (!SELFTEST_ROOT) win.webContents.setBackgroundThrottling(true);
-    if (!(await fsp.stat(r.file)).size) { recording = null; await fsp.unlink(r.file); throw new UserError('Die Aufnahme ist leer.'); }
+    if (!(await fsp.stat(r.file)).size) { recording = null; await fsp.unlink(r.file); throw new UserError('The recording is empty.'); }
     let target = SELFTEST_ROOT ? path.join(videoDir(), `${stampName()}.${r.ext}`) : null;
     while (!target) {
-      const s = await dialog.showSaveDialog(win, { title: 'Aufnahme speichern', defaultPath: path.join(videoDir(), `${stampName()}.${r.ext}`),
+      const s = await dialog.showSaveDialog(win, { title: 'Save Recording', defaultPath: path.join(videoDir(), `${stampName()}.${r.ext}`),
         filters: [{ name: 'Video', extensions: [r.ext] }] });
       if (!s.canceled && s.filePath) { target = s.filePath; break; }
-      const q = await dialog.showMessageBox(win, { type: 'question', message: 'Aufnahme verwerfen?', buttons: ['Speichern …', 'Verwerfen'], defaultId: 0, cancelId: 0 });
+      const q = await dialog.showMessageBox(win, { type: 'question', message: 'Discard recording?', buttons: ['Save …', 'Discard'], defaultId: 0, cancelId: 0 });
       if (q.response === 1) { await fsp.unlink(r.file); recording = null; return null; }
     }
     moveFile(r.file, target);
@@ -272,10 +272,10 @@ const handlers = {
   async rename(a){
     if (isCalc(a.path)) return calc.call('rename', { path: a.path, name: validName(a.name) });
     const src = checked(a.path);
-    if (isRoot(src)) throw new UserError('Den Arbeitsordner kannst du hier nicht umbenennen.');
+    if (isRoot(src)) throw new UserError('The working folder itself cannot be renamed here.');
     const name = validName(a.name), t = path.join(path.dirname(src), name);
     if (t === src) return ui(src);
-    if (fs.existsSync(t) && t.toLowerCase() !== src.toLowerCase()) throw new UserError(`„${name}“ existiert hier bereits.`);
+    if (fs.existsSync(t) && t.toLowerCase() !== src.toLowerCase()) throw new UserError(`“${name}” already exists here.`);
     await fsp.rename(src, t);
     return ui(t);
   },
@@ -291,7 +291,7 @@ const handlers = {
       if (!a.paths.length) return true;
     }
     for (const p of needPaths(a)) {
-      if (isRoot(p)) throw new UserError('Der Arbeitsordner selbst kann nicht gelöscht werden.');
+      if (isRoot(p)) throw new UserError('The working folder itself cannot be deleted.');
       await shell.trashItem(p);
     }
     return true;
@@ -309,11 +309,11 @@ const handlers = {
       return true;
     }
     const err = await shell.openPath(checked(a.path)); if (err) throw new UserError(err); return true; },
-  async reveal(a){ if (isCalc(a.path)) throw new UserError(`Das geht nur für Dateien auf dem Computer.`); shell.showItemInFolder(checked(a.path)); return true; },
+  async reveal(a){ if (isCalc(a.path)) throw new UserError(`This action is available for files on the computer.`); shell.showItemInFolder(checked(a.path)); return true; },
 
   async importPanel(a){
     const dest = isCalc(a.dest) ? a.dest : checked(a.dest);
-    const r = await dialog.showOpenDialog(win, { title: 'Importieren', buttonLabel: 'Importieren',
+    const r = await dialog.showOpenDialog(win, { title: 'Import', buttonLabel: 'Import',
       properties: IS_MAC ? ['openFile', 'openDirectory', 'multiSelections'] : ['openFile', 'multiSelections'] });
     if (r.canceled) return [];
     return isCalc(dest) ? uploadPaths(r.filePaths, dest) : importPaths(r.filePaths, dest);
@@ -330,11 +330,11 @@ const handlers = {
   },
 
   async exportPanel(a){
-    if (!Array.isArray(a.paths) || !a.paths.length) throw new UserError('Keine Objekte ausgewählt.');
+    if (!Array.isArray(a.paths) || !a.paths.length) throw new UserError('No items selected.');
     const calcSrcs = a.paths.filter(isCalc);
     const srcs = a.paths.filter(p => !isCalc(p)).map(checked);
     const total = srcs.length + calcSrcs.length;
-    const r = await dialog.showOpenDialog(win, { title: `Zielordner für ${total} Objekt(e) wählen`, buttonLabel: 'Exportieren',
+    const r = await dialog.showOpenDialog(win, { title: `Choose an export folder for ${total} ${total === 1 ? 'item' : 'items'}`, buttonLabel: 'Export',
       properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return null;
     for (const s of srcs) await copyAny(s, unique(r.filePaths[0], path.basename(s)));
@@ -358,7 +358,7 @@ async function readDoc(p){
 function docView(token, p, data){
   let d;
   try { d = TNS.readDocument(data); }
-  catch (e) { throw new UserError(`„${docName(p)}“ lässt sich nicht sortieren: ${e.message}`); }
+  catch (e) { throw new UserError(`Could not sort “${docName(p)}”: ${e.message}`); }
   return { token, path: p, name: docName(p), size: data.length, onCalc: isCalc(p), problems: TNS.outline(d) };
 }
 // Vor jedem Speichern das Original sichern; nur die neuesten Sicherungen behalten
@@ -366,7 +366,7 @@ async function backup(p, data){
   const dir = backupDir();
   await fsp.mkdir(dir, { recursive: true });
   const stamp = new Date().toLocaleString('sv-SE').replace(/:/g, '.');
-  const t = unique(dir, `${stamp} ${(isCalc(p) ? 'Rechner – ' : '') + docName(p)}`);
+  const t = unique(dir, `${stamp} ${(isCalc(p) ? 'Calculator - ' : '') + docName(p)}`);
   await fsp.writeFile(t, data);
   const all = (await fsp.readdir(dir)).filter(n => n.toLowerCase().endsWith('.tns')).sort();
   for (const n of all.slice(0, Math.max(0, all.length - BACKUPS_KEEP))) await fsp.unlink(path.join(dir, n)).catch(() => {});
@@ -374,7 +374,7 @@ async function backup(p, data){
 }
 Object.assign(handlers, {
   async docOpen(a){
-    if (typeof a.path !== 'string' || !/\.tns$/i.test(a.path)) throw new UserError('Der Seitensortierer öffnet nur TI-Nspire-Dokumente (.tns).');
+    if (typeof a.path !== 'string' || !/\.tns$/i.test(a.path)) throw new UserError('The page sorter opens TI-Nspire documents (.tns) only.');
     const data = await readDoc(a.path);
     const token = crypto.randomUUID();
     const view = docView(token, a.path, data);
@@ -386,20 +386,20 @@ Object.assign(handlers, {
   // plan: [{ name, pages: [[Problem, Seite], …] }, …] bezogen auf das geöffnete Dokument
   async docSave(a){
     const doc = docs.get(a.token);
-    if (!doc) throw new UserError('Das Dokument ist nicht mehr geöffnet. Öffne es neu im Seitensortierer.');
+    if (!doc) throw new UserError('The document is closed. Reopen it in the page sorter.');
     let out;
     try { out = TNS.rearrange(doc.data, a.plan); }
-    catch (e) { throw new UserError('Speichern nicht möglich: ' + e.message); }
+    catch (e) { throw new UserError('Could not save: ' + e.message); }
     const copy = !!a.asCopy, stem = docName(doc.path).replace(/\.tns$/i, '');
     if (!copy && !isCalc(doc.path) && !(await fsp.readFile(checked(doc.path))).equals(doc.data))
-      throw new UserError(`„${docName(doc.path)}“ wurde inzwischen geändert. Öffne die Datei neu im Seitensortierer.`);
+      throw new UserError(`“${docName(doc.path)}” changed. Reopen it in the page sorter.`);
     const backupName = copy ? null : await backup(doc.path, doc.data);
     let target;
     if (isCalc(doc.path)) {
-      target = await calc.call('saveDoc', { path: doc.path, data: out, expectHash: sha1(doc.data), copyName: copy ? `${stem} (sortiert).tns` : null });
+      target = await calc.call('saveDoc', { path: doc.path, data: out, expectHash: sha1(doc.data), copyName: copy ? `${stem} (sorted).tns` : null });
     } else {
       const abs = checked(doc.path), dir = path.dirname(abs);
-      const t = copy ? unique(dir, `${stem} (sortiert).tns`) : abs;
+      const t = copy ? unique(dir, `${stem} (sorted).tns`) : abs;
       // Erst vollständig in eine Hilfsdatei schreiben, dann in einem Schritt ersetzen
       const tmp = path.join(dir, `.${path.basename(t)}.${process.pid}.speichern`);
       try { await fsp.writeFile(tmp, out); await fsp.rename(tmp, t); }
@@ -419,7 +419,7 @@ async function importPaths(list, dest){
   const out = [];
   for (const p of list) {
     const src = path.resolve(String(p));
-    if (same(src, dest) || inside(dest, src)) throw new UserError(`„${path.basename(src)}“ kann nicht in sich selbst kopiert werden.`);
+    if (same(src, dest) || inside(dest, src)) throw new UserError(`“${path.basename(src)}” cannot be copied into itself.`);
     const t = unique(dest, path.basename(src));
     await copyAny(src, t);
     out.push(ui(t));
@@ -427,13 +427,13 @@ async function importPaths(list, dest){
   return out;
 }
 
-const CODES = { ENOENT: 'Datei oder Ordner wurde nicht gefunden.', EACCES: 'Keine Berechtigung für diesen Vorgang.', EPERM: 'Keine Berechtigung für diesen Vorgang.',
-  EEXIST: 'Ein Objekt mit diesem Namen existiert bereits.', EBUSY: 'Die Datei wird gerade von einem anderen Programm verwendet.', ENOTEMPTY: 'Der Ordner ist nicht leer.',
-  ENOSPC: 'Nicht genug Speicherplatz.' };
+const CODES = { ENOENT: 'The file or folder was not found.', EACCES: 'Permission denied.', EPERM: 'Permission denied.',
+  EEXIST: 'An item with this name already exists.', EBUSY: 'Another program is using the file.', ENOTEMPTY: 'The folder is not empty.',
+  ENOSPC: 'Not enough storage space.' };
 
 ipcMain.handle('bridge', async (_e, cmd, args) => {
   const h = Object.prototype.hasOwnProperty.call(handlers, cmd) && handlers[cmd];
-  if (!h) return { ok: false, error: 'Unbekannter Befehl: ' + cmd };
+  if (!h) return { ok: false, error: 'Unknown command: ' + cmd };
   try { return { ok: true, value: await h(args || {}) }; }
   catch (e) { return { ok: false, code: e.code, error: CODES[e.code] || e.message }; }
 });
@@ -452,34 +452,34 @@ function buildMenu(){
   const sep = { type: 'separator' };
   const theme = savedTheme();
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: app.name, submenu: [
-      { role: 'about', label: 'Über Nspire Datei-Manager' }, sep,
-      { role: 'hide', label: 'Nspire Datei-Manager ausblenden' }, { role: 'hideOthers', label: 'Andere ausblenden' }, { role: 'unhide', label: 'Alle einblenden' }, sep,
-      { role: 'quit', label: 'Nspire Datei-Manager beenden' } ] },
-    { label: 'Ablage', submenu: [
-      cmd('newFolder', 'Neuer Ordner', 'Shift+Cmd+N'), cmd('open', 'Öffnen'), cmd('sortPages', 'Seiten sortieren …', 'Cmd+P'), cmd('reveal', 'Im Finder zeigen'), sep,
-      cmd('docSave', 'Sichern', 'Cmd+S'), cmd('docSaveCopy', 'Als Kopie sichern', 'Shift+Cmd+S'), cmd('docBackups', 'Sicherungen zeigen'), sep,
-      cmd('import', 'Importieren …', 'Cmd+I'), cmd('export', 'Exportieren …', 'Cmd+E'), sep,
-      cmd('rename', 'Umbenennen'), cmd('duplicate', 'Duplizieren', 'Cmd+D'), cmd('trash', 'In den Papierkorb legen', 'Cmd+Backspace'), sep,
-      cmd('chooseRoot', 'Arbeitsordner wählen …', 'Cmd+O') ] },
-    { label: 'Bearbeiten', submenu: [
-      cmd('undo', 'Widerrufen', 'Cmd+Z'), cmd('redo', 'Wiederholen', 'Shift+Cmd+Z'), sep,
-      { role: 'cut', label: 'Ausschneiden' }, { role: 'copy', label: 'Kopieren' }, { role: 'paste', label: 'Einsetzen' },
-      cmd('selectAll', 'Alles auswählen', 'Cmd+A') ] },
-    { label: 'Darstellung', submenu: [
-      cmd('refresh', 'Aktualisieren', 'Cmd+R'), sep,
-      radio('sortName', 'Nach Name sortieren', true), radio('sortType', 'Nach Typ sortieren', false),
-      radio('sortSize', 'Nach Größe sortieren', false), radio('sortDate', 'Nach Datum sortieren', false), sep,
-      { label: 'Erscheinungsbild', submenu: [
-        radio('themeAuto', 'Automatisch', theme === 'system'), radio('themeLight', 'Hell', theme === 'light'), radio('themeDark', 'Dunkel', theme === 'dark') ] },
-      sep, cmd('back', 'Zurück', 'Cmd+['), cmd('up', 'Übergeordneter Ordner', 'Cmd+Up') ] },
-    { label: 'Rechner', submenu: [
-      cmd('control', 'Rechner steuern', 'Cmd+T'), cmd('calcOpen', 'Rechner öffnen'), cmd('calcInfo', 'Rechner-Informationen …'), sep,
-      cmd('calcReconnect', 'Erneut verbinden') ] },
-    { label: 'Fenster', role: 'window', submenu: [
-      { role: 'minimize', label: 'Im Dock ablegen' }, { role: 'zoom', label: 'Zoomen' }, { role: 'togglefullscreen', label: 'Vollbild' }, sep,
-      { role: 'close', label: 'Schließen' } ] },
-    { label: 'Hilfe', role: 'help', submenu: [ cmd('shortcuts', 'Tastenkürzel'), cmd('checkUpdates', 'Nach Updates suchen …') ] }
+    { label: 'Nspire File Manager', submenu: [
+      { role: 'about', label: 'About Nspire File Manager' }, sep,
+      { role: 'hide', label: 'Hide Nspire File Manager' }, { role: 'hideOthers', label: 'Hide Others' }, { role: 'unhide', label: 'Show All' }, sep,
+      { role: 'quit', label: 'Quit Nspire File Manager' } ] },
+    { label: 'File', submenu: [
+      cmd('newFolder', 'New Folder', 'Shift+Cmd+N'), cmd('open', 'Open'), cmd('sortPages', 'Sort Pages …', 'Cmd+P'), cmd('reveal', 'Show in Finder'), sep,
+      cmd('docSave', 'Save', 'Cmd+S'), cmd('docSaveCopy', 'Save as Copy', 'Shift+Cmd+S'), cmd('docBackups', 'Show Backups'), sep,
+      cmd('import', 'Import …', 'Cmd+I'), cmd('export', 'Export …', 'Cmd+E'), sep,
+      cmd('rename', 'Rename'), cmd('duplicate', 'Duplicate', 'Cmd+D'), cmd('trash', 'Move to Trash', 'Cmd+Backspace'), sep,
+      cmd('chooseRoot', 'Choose Working Folder …', 'Cmd+O') ] },
+    { label: 'Edit', submenu: [
+      cmd('undo', 'Undo', 'Cmd+Z'), cmd('redo', 'Redo', 'Shift+Cmd+Z'), sep,
+      { role: 'cut', label: 'Cut' }, { role: 'copy', label: 'Copy' }, { role: 'paste', label: 'Paste' },
+      cmd('selectAll', 'Select All', 'Cmd+A') ] },
+    { label: 'View', submenu: [
+      cmd('refresh', 'Refresh', 'Cmd+R'), sep,
+      radio('sortName', 'Sort by Name', true), radio('sortType', 'Sort by Type', false),
+      radio('sortSize', 'Sort by Size', false), radio('sortDate', 'Sort by Date Modified', false), sep,
+      { label: 'Appearance', submenu: [
+        radio('themeAuto', 'System', theme === 'system'), radio('themeLight', 'Light', theme === 'light'), radio('themeDark', 'Dark', theme === 'dark') ] },
+      sep, cmd('back', 'Back', 'Cmd+['), cmd('up', 'Parent Folder', 'Cmd+Up') ] },
+    { label: 'Calculator', submenu: [
+      cmd('control', 'Control Calculator', 'Cmd+T'), cmd('calcOpen', 'Open Calculator'), cmd('calcInfo', 'Calculator Information …'), sep,
+      cmd('calcReconnect', 'Reconnect') ] },
+    { label: 'Window', role: 'window', submenu: [
+      { role: 'minimize', label: 'Minimize' }, { role: 'zoom', label: 'Zoom' }, { role: 'togglefullscreen', label: 'Toggle Full Screen' }, sep,
+      { role: 'close', label: 'Close' } ] },
+    { label: 'Help', role: 'help', submenu: [ cmd('shortcuts', 'Keyboard Shortcuts'), cmd('checkUpdates', 'Check for Updates …') ] }
   ]));
 }
 // Ausgegraute Einträge und Sortier-Häkchen an die Oberfläche angleichen
@@ -497,7 +497,7 @@ function createWindow(){
   const b = loadSettings().bounds || {};
   win = new BrowserWindow({
     width: b.width || 1120, height: b.height || 720, x: b.x, y: b.y, minWidth: 780, minHeight: 460,
-    title: 'Nspire Datei-Manager', show: false,
+    title: 'Nspire File Manager', show: false,
     // macOS: Titelleiste in der Oberfläche und das durchscheinende Fenstermaterial des Systems
     ...(IS_MAC ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 22, y: 22 }, vibrancy: 'sidebar', visualEffectState: 'followWindow', backgroundColor: '#00000000' }
       : { backgroundColor: nativeTheme.shouldUseDarkColors ? '#262628' : '#ececef' }),
@@ -528,7 +528,7 @@ function createWindow(){
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.setAboutPanelOptions({ applicationName: 'Nspire Datei-Manager', copyright: 'Dateiverwaltung für TI-Nspire-Dokumente' });
+  app.setAboutPanelOptions({ applicationName: 'Nspire File Manager', copyright: 'Manage TI-Nspire documents' });
   app.whenReady().then(() => {
     nativeTheme.themeSource = savedTheme();
     buildMenu(); createWindow();

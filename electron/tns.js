@@ -24,7 +24,7 @@ const DES3 = (() => {
   return null;
 })();
 function des3(key, data, decrypt){
-  if (!DES3) throw new TnsError('Dieses System bietet kein 3DES – .tns-Dateien können nicht gelesen werden.');
+  if (!DES3) throw new TnsError('This system does not support the 3DES encryption needed to read .tns files.');
   const c = decrypt ? crypto.createDecipheriv(DES3, key, null) : crypto.createCipheriv(DES3, key, null);
   c.setAutoPadding(false);
   return Buffer.concat([c.update(data), c.final()]);
@@ -36,9 +36,9 @@ function key7to8(b){
 }
 function parseCryptHeader(h){
   const p = des3(HEADER_KEY, h.subarray(0, 40), true);
-  if (p.toString('latin1', 0, 8) !== 'TIEN0100') throw new TnsError('Unbekannte Verschlüsselung in der Datei.');
+  if (p.toString('latin1', 0, 8) !== 'TIEN0100') throw new TnsError('The file uses an unknown encryption format.');
   const bs = p.readUInt32LE(8);
-  if (bs !== 0x400) throw new TnsError('Unbekannte Blockgröße in der Datei.');
+  if (bs !== 0x400) throw new TnsError('The file uses an unknown block size.');
   const m = p.subarray(16, 37);
   return { seed: p.readUInt32LE(12), key: Buffer.concat([key7to8(m.subarray(0, 7)), key7to8(m.subarray(7, 14)), key7to8(m.subarray(14, 21))]) };
 }
@@ -51,7 +51,7 @@ function keystreamXor(data, { seed, key }){
 }
 // Eintrag mit Methode 13 → TIXC-Bytes; zurück mit demselben Kopf (und damit demselben Schlüssel)
 function decryptEntry(stored){
-  if (stored.length < 40) throw new TnsError('Eintrag zu kurz.');
+  if (stored.length < 40) throw new TnsError('The entry is too short.');
   const hd = parseCryptHeader(stored.subarray(0, 40));
   return zlib.inflateRawSync(keystreamXor(stored.subarray(40), hd));
 }
@@ -78,7 +78,7 @@ class TextDec {
             if ((b & 0xF0) === 0x80) { this.n = (b & 0x0F) + 1; this.state = 28; }
             else if (b === 0x08) { this.state = 30; this.acc = []; }
             else if (b <= 0x07) { this.hold = b; this.state = 27; }
-            else throw new TnsError(`Unbekanntes Textzeichen 0x${b.toString(16)} im Dokument.`);
+            else throw new TnsError(`Unknown text character 0x${b.toString(16)} in the document.`);
           } else out.push(b);
         } else if (b <= 0xAF) {
           const c = ETA[b & 0xF];
@@ -86,7 +86,7 @@ class TextDec {
         } else if (b >= 0xF0) {
           const c = DIGIT[b & 0xF];
           if (c === 'A') this.state = 26; else if (c === 'F') this.state = 0; else { out.push(...DIGIT_OUT(c)); this.state = 25; }
-        } else throw new TnsError(`Unbekanntes Textzeichen 0x${b.toString(16)} im Dokument.`);
+        } else throw new TnsError(`Unknown text character 0x${b.toString(16)} in the document.`);
         return;
       case 23: {
         const c1 = ETA[b >> 4];
@@ -129,7 +129,7 @@ class TextDec {
         this.acc.push(b);
         if (this.acc.length === 3) {
           const [x, y, z] = this.acc;
-          if (x >= 0x20) throw new TnsError('Unbekanntes Textzeichen im Dokument.');
+          if (x >= 0x20) throw new TnsError('Unknown text character in the document.');
           const s = Buffer.from(String.fromCodePoint((x << 16) | (y << 8) | z), 'utf8');
           out.push(...s); this.state = 0;
         }
@@ -139,9 +139,9 @@ class TextDec {
 }
 
 function decodeTixc(d){
-  if (d.toString('latin1', 0, 9) !== 'TIXC0100-') throw new TnsError('Unbekanntes Dokumentformat.');
+  if (d.toString('latin1', 0, 9) !== 'TIXC0100-') throw new TnsError('Unknown document format.');
   const hEnd = d.indexOf('?>', 9, 'latin1');
-  if (hEnd < 0) throw new TnsError('Unbekanntes Dokumentformat.');
+  if (hEnd < 0) throw new TnsError('Unknown document format.');
   const header = d.subarray(0, hEnd + 2);
   const out = [], tags = [], attrs = [], text = new TextDec();
   const push = s => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
@@ -151,14 +151,14 @@ function decodeTixc(d){
   for (; i < d.length; i++) {
     const b = d[i];
     switch (st) {
-      case 1: if (b !== 0x3C) throw new TnsError('Dokument beginnt nicht mit einem Element.'); out.push(b); st = 2; tok = []; break;
+      case 1: if (b !== 0x3C) throw new TnsError('The document does not begin with an element.'); out.push(b); st = 2; tok = []; break;
       case 2:
         if (b === 0x0E) { addTag(); push('></'); st = 12; }
         else if (b === 0x0F) { addTag(); out.push(0x20); st = 13; }
         else if (b === 0x20) { addTag(); out.push(0x20); st = 4; tok = []; }
         else if (b === 0x2F) { addTag(); out.push(b); st = 9; }   // „</name>“ ausgeschrieben oder „<name/>“
         else if (b === 0x3E) { addTag(); out.push(b); st = 3; text.reset(); }
-        else { if (tok.length >= 64) throw new TnsError('Ungültiger Elementname.'); tok.push(b); out.push(b); }
+        else { if (tok.length >= 64) throw new TnsError('Invalid element name.'); tok.push(b); out.push(b); }
         break;
       case 3: text.reset(); // fällt durch
       case 8:
@@ -168,10 +168,10 @@ function decodeTixc(d){
         else { text.feed(b, out); st = 8; }
         break;
       case 9: out.push(b); if (b === 0x3E) { st = 3; text.reset(); } break;
-      case 10: if (b !== 0x3E) throw new TnsError('Ungültiges Element bei Byte ' + i + '.'); out.push(b); st = 3; text.reset(); break;
-      case 11: if (b >= tags.length) throw new TnsError('Ungültiger Verweis im Dokument.'); pushName(tags[b]); st = 14; break;
-      case 12: if (b >= tags.length) throw new TnsError('Ungültiger Verweis im Dokument.'); pushName(tags[b]); out.push(0x3E); st = 3; text.reset(); break;
-      case 13: if (b >= attrs.length) throw new TnsError('Ungültiger Verweis im Dokument.'); pushName(attrs[b]); push('="'); st = 6; text.reset(); break;
+      case 10: if (b !== 0x3E) throw new TnsError('Invalid element at byte ' + i + '.'); out.push(b); st = 3; text.reset(); break;
+      case 11: if (b >= tags.length) throw new TnsError('Invalid reference in the document.'); pushName(tags[b]); st = 14; break;
+      case 12: if (b >= tags.length) throw new TnsError('Invalid reference in the document.'); pushName(tags[b]); out.push(0x3E); st = 3; text.reset(); break;
+      case 13: if (b >= attrs.length) throw new TnsError('Invalid reference in the document.'); pushName(attrs[b]); push('="'); st = 6; text.reset(); break;
       case 14:
         if (b === 0x20) { out.push(0x20); st = 4; tok = []; }
         else if (b === 0x2F) st = 15;
@@ -188,7 +188,7 @@ function decodeTixc(d){
         break;
       case 5:
         if (b === 0x22) { out.push(b); st = 6; text.reset(); }
-        else if (b !== 0x20) throw new TnsError('Ungültiges Attribut.');
+        else if (b !== 0x20) throw new TnsError('Invalid attribute.');
         break;
       case 6:
         if (text.state === 0 && b === 0x22) { out.push(b); st = 7; }
@@ -199,11 +199,11 @@ function decodeTixc(d){
         else if (b === 0x2F) { out.push(b); st = 10; }
         else if (b === 0x20) { out.push(b); st = 4; tok = []; }
         else if (b === 0x0F) { out.push(0x20); st = 13; }
-        else throw new TnsError('Ungültiges Attribut.');
+        else throw new TnsError('Invalid attribute.');
         break;
       case 17: // nach „<“: CDATA oder Elementname
         if (b === 0x21) { // <![CDATA[
-          if (d.toString('latin1', i, i + 8) !== '![CDATA[') throw new TnsError('Ungültiger Abschnitt.');
+          if (d.toString('latin1', i, i + 8) !== '![CDATA[') throw new TnsError('Invalid section.');
           push('![CDATA['); i += 7; st = 20; cdm = 0;
         } else { st = 2; tok = []; i--; }
         break;
@@ -213,11 +213,11 @@ function decodeTixc(d){
         else if (b === 0x3E && cdm === 2) { st = 3; text.reset(); cdm = 0; }
         else cdm = 0;
         break;
-      default: throw new TnsError('Interner Fehler beim Lesen.');
+      default: throw new TnsError('Internal read error.');
     }
   }
-  if (st !== 3 && st !== 8) throw new TnsError('Dokument ist unvollständig.');
-  if (text.state !== 0) throw new TnsError('Dokument ist unvollständig.');
+  if (st !== 3 && st !== 8) throw new TnsError('The document is incomplete.');
+  if (text.state !== 0) throw new TnsError('The document is incomplete.');
   return { header, xml: Buffer.from(out).toString('utf8') };
 }
 
@@ -232,7 +232,7 @@ function encodeText(s, out, atStart){
     if (first && cp === 0x2F) { out.push(0xFA, 0xCF); first = false; continue; }             // „/“ über Ziffern-Tabelle
     first = false;
     if (cp === 0x09 || cp === 0x0A || cp === 0x0D || (cp >= 0x20 && cp <= 0x7E)) out.push(cp);
-    else if (cp < 0x80) throw new TnsError('Steuerzeichen im Text können nicht gespeichert werden.');
+    else if (cp < 0x80) throw new TnsError('Control characters in the text cannot be saved.');
     else if (cp < 0x800) { const a = 0xC0 | (cp >> 6), b = 0x80 | (cp & 0x3F); out.push((a & 0x1C) >> 2, ((a & 3) << 6) | (b & 0x3F)); }
     else if (cp < 0x10000) out.push(0x80, cp >> 8, cp & 0xFF);
     else out.push(0x08, cp >> 16, (cp >> 8) & 0xFF, cp & 0xFF);
@@ -245,7 +245,7 @@ function tokenizeXml(xml){
   let i = 0;
   while (i < xml.length) {
     if (xml.startsWith('<![CDATA[', i)) {
-      const e = xml.indexOf(']]>', i + 9); if (e < 0) throw new TnsError('CDATA ohne Ende.');
+      const e = xml.indexOf(']]>', i + 9); if (e < 0) throw new TnsError('Unterminated CDATA section.');
       toks.push({ t: 'cdata', raw: xml.slice(i, e + 3) }); i = e + 3;
     } else if (xml.startsWith('</', i)) {
       const e = xml.indexOf('>', i); toks.push({ t: 'close', name: xml.slice(i + 2, e).trim() }); i = e + 1;
@@ -253,15 +253,15 @@ function tokenizeXml(xml){
       // Ende des Tags: „>“ außerhalb von Anführungszeichen
       let j = i + 1, q = false;
       for (; j < xml.length; j++) { const c = xml[j]; if (c === '"') q = !q; else if (c === '>' && !q) break; }
-      if (j >= xml.length) throw new TnsError('Element ohne Ende.');
+      if (j >= xml.length) throw new TnsError('Unterminated element.');
       let body = xml.slice(i + 1, j); const selfClose = body.endsWith('/'); if (selfClose) body = body.slice(0, -1);
-      const m = /^[^\s/>]+/.exec(body); if (!m) throw new TnsError('Ungültiges Element.');
+      const m = /^[^\s/>]+/.exec(body); if (!m) throw new TnsError('Invalid element.');
       const attrs = [], re = /\s*([^\s=]+)="([^"]*)"/y;
       let pos = m[0].length;
       for (;;) {
         if (!body.slice(pos).trim()) break;
         re.lastIndex = pos; const a = re.exec(body);
-        if (!a) throw new TnsError('Ungültige Attribute: ' + body.slice(0, 80));
+        if (!a) throw new TnsError('Invalid attributes: ' + body.slice(0, 80));
         attrs.push([a[1], a[2]]); pos = re.lastIndex;
       }
       toks.push({ t: 'open', name: m[0], attrs, selfClose }); i = j + 1;
@@ -307,21 +307,21 @@ const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 2
 function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 
 function readContainer(b){
-  if (b.length < 30 || b.toString('latin1', 0, 6) !== '*TIMLP') throw new TnsError('Keine TI-Nspire-Datei (.tns).');
+  if (b.length < 30 || b.toString('latin1', 0, 6) !== '*TIMLP') throw new TnsError('This is not a TI-Nspire (.tns) file.');
   const version = b.toString('latin1', 6, 10);
   let e = b.lastIndexOf(Buffer.from('TIPD'));
   if (e < 0) e = b.lastIndexOf(Buffer.from([0x50, 0x4B, 5, 6]));
-  if (e < 0 || e + 22 > b.length) throw new TnsError('Datei ist beschädigt (Verzeichnis fehlt).');
+  if (e < 0 || e + 22 > b.length) throw new TnsError('The file is corrupt. Its directory is missing.');
   const n = b.readUInt16LE(e + 10), cdOff = b.readUInt32LE(e + 16);
   const entries = [];
   for (let i = 0, p = cdOff; i < n; i++) {
-    if (p + 46 > b.length || b.readUInt32LE(p) !== 0x02014B50) throw new TnsError('Datei ist beschädigt (Verzeichnis).');
+    if (p + 46 > b.length || b.readUInt32LE(p) !== 0x02014B50) throw new TnsError('The file directory is corrupt.');
     const nl = b.readUInt16LE(p + 28), xl = b.readUInt16LE(p + 30), cl = b.readUInt16LE(p + 32), lo = b.readUInt32LE(p + 42);
     const cd = Buffer.from(b.subarray(p, p + 46 + nl + xl + cl));
     const name = b.toString('utf8', p + 46, p + 46 + nl);
     const first = b.toString('latin1', lo, lo + 6) === '*TIMLP';
     const lh = first ? lo + 6 : lo;
-    if (!first && b.readUInt32LE(lh) !== 0x04034B50) throw new TnsError('Datei ist beschädigt (Eintrag).');
+    if (!first && b.readUInt32LE(lh) !== 0x04034B50) throw new TnsError('A file entry is corrupt.');
     const lnl = b.readUInt16LE(lh + 26), lxl = b.readUInt16LE(lh + 28);
     const ds = lh + 30 + lnl + lxl, csize = b.readUInt32LE(p + 20);
     entries.push({ name, method: b.readUInt16LE(p + 10), crc: b.readUInt32LE(p + 16), csize, usize: b.readUInt32LE(p + 24),
@@ -386,7 +386,7 @@ function splitProblem(xml){
     if (m[0].startsWith('<![CDATA[')) continue;
     const isClose = m[0][1] === '/', self = m[2] === '/';
     if (!isClose && !self) {
-      if (depth === 1 && m[1] === 'card') { if (head === null) head = xml.slice(0, m.index); else if (m.index !== lastEnd) throw new TnsError('Unerwarteter Inhalt zwischen den Seiten.'); start = m.index; }
+      if (depth === 1 && m[1] === 'card') { if (head === null) head = xml.slice(0, m.index); else if (m.index !== lastEnd) throw new TnsError('Unexpected content between pages.'); start = m.index; }
       depth++;
     } else if (isClose) {
       depth--;
@@ -394,7 +394,7 @@ function splitProblem(xml){
     }
     i = re.lastIndex;
   }
-  if (head === null) throw new TnsError('Problem ohne Seiten.');
+  if (head === null) throw new TnsError('The problem has no pages.');
   return { head, cards, tail: xml.slice(lastEnd) };
 }
 
@@ -413,7 +413,7 @@ function describeCard(card){
   const types = [...card.matchAll(/<wdgt\b[^>]*\btype="([^"]+)"/g)].map(m => APPS[m[1]] || m[1].replace(/^TI\./, ''));
   let text = textOf(card);
   if (text.length > 160) text = text.slice(0, 157) + '…';
-  return { apps: types.length ? types : ['Leer'], text };
+  return { apps: types.length ? types : ['Empty'], text };
 }
 
 function attr(xml, name){ const m = new RegExp(`\\b${name}="([^"]*)"`).exec(xml); return m ? m[1] : ''; }
@@ -422,17 +422,17 @@ function attr(xml, name){ const m = new RegExp(`\\b${name}="([^"]*)"`).exec(xml)
 function readDocument(buf){
   const c = readContainer(buf);
   const doc = c.entries.find(e => e.name === 'Document.xml');
-  if (!doc) throw new TnsError('Dokument ohne Document.xml.');
+  if (!doc) throw new TnsError('The document is missing Document.xml.');
   const problems = [];
   for (const en of c.entries) {
     const m = /^Problem(\d+)\.xml$/.exec(en.name);
     if (!m) continue;
-    if (en.method !== 13) throw new TnsError('Unbekanntes Format eines Problems.');
+    if (en.method !== 13) throw new TnsError('Unknown problem format.');
     const { header, xml } = decodeTixc(decryptEntry(en.data));
     problems.push({ n: +m[1], entry: en, tixcHeader: header, xml, ...splitProblem(xml) });
   }
   problems.sort((a, b) => a.n - b.n);
-  problems.forEach((p, i) => { if (p.n !== i + 1) throw new TnsError('Die Probleme sind nicht fortlaufend nummeriert.'); });
+  problems.forEach((p, i) => { if (p.n !== i + 1) throw new TnsError('The problems are not numbered consecutively.'); });
   let docXml = null;
   try { docXml = decodeTixc(decryptEntry(doc.data)); } catch {}
   return { container: c, problems, docXml };
@@ -450,18 +450,18 @@ function outline(d){
 // Gibt die neue Datei zurück; prüft vor der Rückgabe, dass sie sich wieder genau so lesen lässt.
 function rearrange(buf, plan){
   const d = readDocument(buf);
-  if (!Array.isArray(plan) || !plan.length) throw new TnsError('Ein Dokument braucht mindestens ein Problem.');
+  if (!Array.isArray(plan) || !plan.length) throw new TnsError('A document needs at least one problem.');
   const used = new Set();
   const want = plan.map((pp, i) => {
-    if (!pp.pages || !pp.pages.length) throw new TnsError(`Problem ${i + 1} hat keine Seiten.`);
-    if (pp.pages.length > 50) throw new TnsError(`Problem ${i + 1} hat mehr als 50 Seiten.`);
+    if (!pp.pages || !pp.pages.length) throw new TnsError(`Problem ${i + 1} has no pages.`);
+    if (pp.pages.length > 50) throw new TnsError(`Problem ${i + 1} has more than 50 pages.`);
     return pp.pages.map(([pi, ci]) => {
-      const p = d.problems[pi]; if (!p || !p.cards[ci]) throw new TnsError('Ungültige Seite.');
-      const k = pi + ':' + ci; if (used.has(k)) throw new TnsError('Eine Seite kommt doppelt vor.'); used.add(k);
+      const p = d.problems[pi]; if (!p || !p.cards[ci]) throw new TnsError('Invalid page.');
+      const k = pi + ':' + ci; if (used.has(k)) throw new TnsError('A page appears more than once.'); used.add(k);
       return { pi, ci, xml: p.cards[ci] };
     });
   });
-  if (plan.length > 50) throw new TnsError('Ein Dokument kann höchstens 50 Probleme haben.');
+  if (plan.length > 50) throw new TnsError('A document can contain up to 50 problems.');
 
   // Neues Problem i: Kopf/Variablen vom Problem, aus dem die meisten Seiten stammen (beim Umsortieren
   // innerhalb eines Problems ist das genau das alte Problem). Seiten aus anderen Problemen nehmen ihre
@@ -494,9 +494,9 @@ function rearrange(buf, plan){
 
   // Gegenprobe: neu einlesen und mit dem Plan vergleichen
   const check = readDocument(result);
-  if (check.problems.length !== newProblems.length) throw new TnsError('Prüfung fehlgeschlagen (Anzahl der Probleme).');
+  if (check.problems.length !== newProblems.length) throw new TnsError('Verification failed (problem count).');
   check.problems.forEach((p, i) => {
-    if (p.xml !== newProblems[i].xml) throw new TnsError('Prüfung fehlgeschlagen (Inhalt eines Problems).');
+    if (p.xml !== newProblems[i].xml) throw new TnsError('Verification failed (problem contents).');
   });
   return result;
 
@@ -505,7 +505,7 @@ function rearrange(buf, plan){
     if (np.unchanged) return np.src.entry.name === name ? np.src.entry : renameEntry(np.src.entry, name);
     const tixc = encodeTixc(np.xml, np.src.tixcHeader);
     const again = decodeTixc(tixc).xml;
-    if (again !== np.xml) throw new TnsError('Prüfung fehlgeschlagen (Kodierung).');
+    if (again !== np.xml) throw new TnsError('Verification failed (encoding).');
     const data = encryptEntry(tixc, np.src.entry.data.subarray(0, 40));
     const en = renameEntry(np.src.entry, name);
     return { ...en, data, ...sizes(np.src.entry, data, np.src.tixcHeader, np.xml) };
@@ -537,7 +537,7 @@ function updateDocCount(en, d, count){
   if (!/<nps>\d+<\/nps>/.test(xml)) return en;
   const nx = xml.replace(/<nps>\d+<\/nps>/, `<nps>${count}</nps>`);
   const tixc = encodeTixc(nx, d.docXml.header);
-  if (decodeTixc(tixc).xml !== nx) throw new TnsError('Prüfung fehlgeschlagen (Dokumentdaten).');
+  if (decodeTixc(tixc).xml !== nx) throw new TnsError('Verification failed (document data).');
   const data = encryptEntry(tixc, en.data.subarray(0, 40));
   return { ...en, data, ...sizes(en, data, d.docXml.header, nx) };
 }

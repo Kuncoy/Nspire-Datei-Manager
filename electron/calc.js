@@ -23,7 +23,7 @@ function cpath(p){
   let s = p.slice(CALC.length) || '/';
   if (!s.startsWith('/')) s = '/' + s;
   if (s.length > 1 && s.endsWith('/')) s = s.slice(0, -1);
-  if (s.split('/').some(x => x === '.' || x === '..')) throw new NspireError('Ungültiger Pfad.');
+  if (s.split('/').some(x => x === '.' || x === '..')) throw new NspireError('Invalid path.');
   return s;
 }
 const cui = s => s === '/' ? CALC : CALC + s;
@@ -37,7 +37,7 @@ const visible = n => !n.startsWith('.') && !['desktop.ini', 'thumbs.db'].include
 // dauerhaft belegt ist (z. B. für die TI-Nspire-Software). Anstecken/Abziehen wird über USB-Ereignisse erkannt.
 const IDLE_MS = 8000;
 const TI_POLL_MS = 4500;
-const TI_OPEN = 'Beende die TI-Nspire-Software vollständig. Die App versucht danach automatisch, den Rechner zu verbinden.';
+const TI_OPEN = 'Quit TI-Nspire Student Software completely. The app will then retry the connection automatically.';
 
 // Läuft die TI-Nspire-Software? Dann den Rechner nicht anfassen: das Öffnen über libusb könnte sie stören.
 // Gesucht wird nur der Programmname bzw. das Mac-Programmpaket („TI-Nspire … .app“, die Datei darin heißt
@@ -71,7 +71,7 @@ class CalcManager {
       this.onDetach = dev => {
         // Rechner abgezogen: sofort schließen, auch wenn er gleich wieder angesteckt wird
         if (dev && dev.deviceDescriptor && dev.deviceDescriptor.idVendor === VID) {
-          console.error('[rechner] abgezogen (USB-Ereignis)');
+          console.error('[calculator] disconnected (USB event)');
           this.drop(); this.retryAt = 0; this.set({ state: 'none', info: null, message: '' });
         }
         setTimeout(() => this.poll(), 50);
@@ -113,7 +113,7 @@ class CalcManager {
     await this.closing;                      // erst fertig freigeben, dann neu öffnen
     if (await tiRunning()) throw new NspireError(TI_OPEN, 'TI_OPEN');
     const f = Calculator.find();
-    if (!f) throw new NspireError('Der Rechner wurde getrennt.', 'GONE');
+    if (!f) throw new NspireError('The calculator was disconnected.', 'GONE');
     const c = new Calculator(f.dev);
     try { await c.open(); } catch (e) { await c.close().catch(() => {}); throw e; }
     return c;
@@ -136,7 +136,7 @@ class CalcManager {
       try { f = Calculator.find(); } catch {}
       if (!f) {                              // abgezogen: offene Verbindung sofort schließen (laufende Vorgänge brechen ab)
         this.retryAt = 0;
-        if (this.state === 'ready') console.error('[rechner] nicht mehr am USB-Anschluss');
+        if (this.state === 'ready') console.error('[calculator] no longer detected by USB');
         if (this.state !== 'none' || this.c) { this.drop(); this.set({ state: 'none', info: null, message: '' }); }
         return;
       }
@@ -151,7 +151,7 @@ class CalcManager {
       if (Date.now() < this.retryAt) return;
       if (f.model !== 'cx2') {
         this.retryAt = Infinity;
-        return this.set({ state: 'error', message: 'Dieses Modell wird nicht unterstützt. Die App funktioniert mit dem TI-Nspire CX II, CX II-T und CX II CAS.' });
+        return this.set({ state: 'error', message: 'This model is unsupported. Connect a TI-Nspire CX II series calculator.' });
       }
       if (this.state !== 'error') this.set({ state: 'connecting', message: '' });
       this.busy++;
@@ -193,8 +193,8 @@ class CalcManager {
   }
 
   async exec({ fn, timeout, epoch, prio }){
-    if (epoch !== undefined && epoch !== this.epoch) throw new NspireError('Abgebrochen, weil die Verbindung unterbrochen war.', 'CANCELLED');
-    if (this.state !== 'ready') throw new NspireError('Kein Rechner verbunden.', 'NOT_READY');
+    if (epoch !== undefined && epoch !== this.epoch) throw new NspireError('Cancelled because the connection was interrupted.', 'CANCELLED');
+    if (this.state !== 'ready') throw new NspireError('No calculator connected.', 'NOT_READY');
     this.busy++; clearTimeout(this.idleTimer);
     let timer, hung = false;
     try {
@@ -205,8 +205,8 @@ class CalcManager {
       if (timeout) timer = setTimeout(() => { hung = true; c.close(); }, timeout);
       return await fn(c);
     } catch (e) {
-      if (hung) e = new NspireError('Der Rechner antwortet nicht mehr.', 'TIMEOUT');
-      if (RESET_CODES.has(e.code)) console.error('[rechner]', ['Tasten', 'Dateien', 'Bildschirm'][prio] + ':', e.code, e.message);
+      if (hung) e = new NspireError('The calculator stopped responding.', 'TIMEOUT');
+      if (RESET_CODES.has(e.code)) console.error('[calculator]', ['Keys', 'Files', 'Screen'][prio] + ':', e.code, e.message);
       if (e instanceof NspireError && ['TI_OPEN', 'BUSY', 'DRIVER'].includes(e.code)) this.fail(e);
       else if (e instanceof NspireError && RESET_CODES.has(e.code)) {
         this.drop(); this.set({ state: 'none', info: null, message: '' });
@@ -230,7 +230,7 @@ class CalcManager {
 
   // Einzelne Tasten (direktes Tippen). Wird nie wiederholt, damit nichts doppelt ankommt.
   keys(list){
-    if (this.typing) return Promise.reject(new NspireError('Gerade wird eine Formel getippt.', 'BUSY_TYPING'));
+    if (this.typing) return Promise.reject(new NspireError('A formula is being typed.', 'BUSY_TYPING'));
     const strokes = list.slice(0, 50).map(checkStroke);
     return this.run(async c => { for (const k of strokes) { await c.sendKey(k); await wait(KEY_PAUSE); } return strokes.length; },
       { prio: PRIO.KEYS, timeout: BUSY_LIMIT, epoch: this.epoch });
@@ -239,9 +239,9 @@ class CalcManager {
   // Ganzen Text tippen. Prüft zuerst alle Zeichen; bricht bei Verbindungsverlust oder „Stopp“ ab.
   async type(text, opts, onProgress = () => {}){
     const { strokes, bad } = textToStrokes(text, opts);
-    if (bad.length) throw new NspireError('Diese Zeichen kann der Rechner nicht tippen: ' + bad.join(' '), 'BAD_CHARS');
-    if (strokes.length > 4000) throw new NspireError('Der Text ist zu lang (höchstens etwa 4000 Zeichen).', 'TOO_LONG');
-    if (this.typing) throw new NspireError('Es wird schon getippt.', 'BUSY_TYPING');
+    if (bad.length) throw new NspireError('The calculator cannot type these characters: ' + bad.join(' '), 'BAD_CHARS');
+    if (strokes.length > 4000) throw new NspireError('The text is too long. Use up to about 4,000 characters.', 'TOO_LONG');
+    if (this.typing) throw new NspireError('Typing is already in progress.', 'BUSY_TYPING');
     const job = this.typing = { stop: false }, epoch = this.epoch;
     let done = 0;
     try {
@@ -256,7 +256,7 @@ class CalcManager {
         await wait(1);
       }
     } catch (e) {
-      throw new NspireError(`Abgebrochen nach ${done} von ${strokes.length} Tasten: ${e.message}`, e.code);
+      throw new NspireError(`Stopped after ${done} of ${strokes.length} keystrokes: ${e.message}`, e.code);
     } finally { if (this.typing === job) this.typing = null; }
     return { done, total: strokes.length, stopped: done < strokes.length };
   }
@@ -269,7 +269,7 @@ class CalcManager {
 async function stat(c, s){
   if (s === '/') return { dir: true, size: 0 };
   const a = await c.attr(s);
-  if (!a) throw new NspireError(`„${cbase(s)}“ wurde auf dem Rechner nicht gefunden.`, 'NOT_FOUND');
+  if (!a) throw new NspireError(`“${cbase(s)}” was not found on the calculator.`, 'NOT_FOUND');
   return a;
 }
 

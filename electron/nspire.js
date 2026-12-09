@@ -45,7 +45,7 @@ const u16 = v => Buffer.from([(v >>> 8) & 0xFF, v & 0xFF]);
 const u32 = v => { const b = Buffer.alloc(4); b.writeUInt32BE(v >>> 0); return b; };
 function padStr(s){                          // „s“: mit Nullen auf mindestens 9 Bytes aufgefüllt
   const b = Buffer.from(s, 'utf8');
-  if (b.includes(0)) throw new NspireError('Ungültiger Name.');
+  if (b.includes(0)) throw new NspireError('Invalid name.');
   return Buffer.concat([b, Buffer.alloc(Math.max(8 - b.length, 0) + 1)]);
 }
 const zstr = s => Buffer.concat([Buffer.from(s, 'utf8'), Buffer.alloc(1)]);    // „S“
@@ -99,9 +99,9 @@ class Calculator {
     await this.restartSession(process.platform === 'win32' ? WIN_HANDSHAKE_MS : HANDSHAKE_MS);
     if (!this.ready) {
       if (process.platform === 'win32') {
-        throw new NspireError('Der Rechner antwortet nicht über USB. Schalte ihn ein und stecke das Kabel bei Bedarf neu ein.', 'NO_HANDSHAKE');
+        throw new NspireError('The calculator is not responding over USB. Turn it on and reconnect the cable if needed.', 'NO_HANDSHAKE');
       }
-      dbg('kein Handshake nach SET_INTERFACE – USB-Reset');
+      dbg('no handshake after SET_INTERFACE; resetting USB');
       try { await new Promise((res, rej) => d.reset(e => e ? rej(e) : res())); } catch {}
       await this.restartSession();
       if (!this.ready) await this.assureReady();
@@ -114,10 +114,10 @@ class Calculator {
 
   async restartSession(timeout = HANDSHAKE_MS){
     try { await new Promise((res, rej) => this.iface.setAltSetting(0, e => e ? rej(e) : res())); }
-    catch (e) { dbg('SET_INTERFACE fehlgeschlagen', e.message); }
+    catch (e) { dbg('SET_INTERFACE failed', e.message); }
     this.inEp = this.iface.endpoints.find(e => e.direction === 'in');
     this.outEp = this.iface.endpoints.find(e => e.direction === 'out');
-    if (!this.inEp || !this.outEp) throw new NspireError('Der Rechner meldet keine passenden USB-Endpunkte.');
+    if (!this.inEp || !this.outEp) throw new NspireError('The calculator did not report compatible USB endpoints.');
     this.rx = Buffer.alloc(0);
     const end = Date.now() + timeout;
     while (!this.ready) {
@@ -152,7 +152,7 @@ class Calculator {
       let done = false;
       const fin = (f, v) => { if (done) return; done = true; clearTimeout(t); this.inflight.delete(fail); f(v); };
       const fail = e => fin(rej, e);
-      const t = setTimeout(() => fail(new NspireError('Der Rechner antwortet nicht mehr.', 'USB')), timeout + 2000);
+      const t = setTimeout(() => fail(new NspireError('The calculator stopped responding.', 'USB')), timeout + 2000);
       this.inflight.add(fail);
       try { start((e, d) => e ? fail(e) : fin(res, d)); } catch (e) { fail(e); }
     });
@@ -246,7 +246,7 @@ class Calculator {
       const m = await this.readNNSE(3000);
       if (m) await this.handle(m);
     }
-    if (!this.ready) throw new NspireError('Der Rechner antwortet nicht. Ist er eingeschaltet und entsperrt?', 'NO_HANDSHAKE');
+    if (!this.ready) throw new NspireError('The calculator is not responding. Make sure it is on and unlocked.', 'NO_HANDSHAKE');
   }
 
 
@@ -266,7 +266,7 @@ class Calculator {
       }
       dbg('no ack for seq', seq, 'attempt', attempt);
     }
-    throw new NspireError('Der Rechner hat die Daten nicht bestätigt.', 'NO_ACK');
+    throw new NspireError('The calculator did not acknowledge the data.', 'NO_ACK');
   }
 
   async recvStream(){
@@ -278,7 +278,7 @@ class Calculator {
       const data = await this.handle(m);
       if (data) return data;
     }
-    throw new NspireError('Zeitüberschreitung beim Warten auf den Rechner.', 'TIMEOUT');
+    throw new NspireError('Timed out waiting for the calculator.', 'TIMEOUT');
   }
 
   /* ---------- NavNet ---------- */
@@ -286,7 +286,7 @@ class Calculator {
     let size, full;
     if (data.length < 0xFF) { size = data.length; full = data; }
     else if (data.length <= NAV_MAX_DATA) { size = 0xFF; full = Buffer.concat([u32(data.length), data]); }
-    else throw new NspireError('Datenpaket zu groß.');
+    else throw new NspireError('Data packet is too large.');
     const h = Buffer.alloc(NAV_HDR);
     h.writeUInt16BE(0x54FD, 0); h.writeUInt16BE(this.hostAddr, 2); h.writeUInt16BE(srcSid, 4);
     h.writeUInt16BE(this.devAddr, 6); h.writeUInt16BE(dstSid, 8); h.writeUInt16BE(navDataChecksum(full), 10);
@@ -296,14 +296,14 @@ class Calculator {
   }
 
   parseNav(b){
-    if (b.length < NAV_HDR || b.readUInt16BE(0) !== 0x54FD) throw new NspireError('Ungültiges Paket vom Rechner.', 'BAD_PACKET');
+    if (b.length < NAV_HDR || b.readUInt16BE(0) !== 0x54FD) throw new NspireError('The calculator sent an invalid packet.', 'BAD_PACKET');
     let s = 0; for (let i = 0; i < 15; i++) s += b[i];
-    if ((s & 0xFF) !== b[15]) throw new NspireError('Ungültiges Paket vom Rechner.', 'BAD_PACKET');
+    if ((s & 0xFF) !== b[15]) throw new NspireError('The calculator sent an invalid packet.', 'BAD_PACKET');
     const size = b[12];
     let full, data;
     if (size === 0xFF) { const n = b.readUInt32BE(NAV_HDR); full = b.subarray(NAV_HDR, NAV_HDR + 4 + n); data = full.subarray(4); }
     else { full = b.subarray(NAV_HDR, NAV_HDR + size); data = full; }
-    if (navDataChecksum(full) !== b.readUInt16BE(10)) throw new NspireError('Prüfsummenfehler bei der Übertragung.', 'BAD_PACKET');
+    if (navDataChecksum(full) !== b.readUInt16BE(10)) throw new NspireError('Transfer checksum mismatch.', 'BAD_PACKET');
     return { srcSid: b.readUInt16BE(4), dstSid: b.readUInt16BE(8), ack: b[13], seq: b[14], data: Buffer.from(data) };
   }
 
@@ -318,14 +318,14 @@ class Calculator {
         data: u16(p.dstSid), ack: 0x0A, seq: p.seq });
       await this.sendStream(ack);
     }
-    throw new NspireError('Unerwartete Antwort vom Rechner.', 'BAD_PACKET');
+    throw new NspireError('Unexpected response from the calculator.', 'BAD_PACKET');
   }
 
   /* ---------- Dienste ---------- */
   // Alle Zugriffe nacheinander ausführen; jeder Befehl verbindet sich mit dem Dienst und trennt danach.
   service(sid, fn){
     const run = async () => {
-      if (this.closed) throw new NspireError('Der Rechner ist nicht mehr verbunden.', 'GONE');
+      if (this.closed) throw new NspireError('The calculator is no longer connected.', 'GONE');
       this.devSid = sid;
       try { return await fn(); }
       finally {
@@ -354,15 +354,15 @@ class Calculator {
     return this.service(SID_SCREEN, async () => {
       await this.dataWrite(Buffer.from([0x00]));
       const h = await this.dataRead();
-      if (h.length < 14) throw new NspireError('Der Rechner liefert kein Bild.', 'BAD_PACKET');
+      if (h.length < 14) throw new NspireError('The calculator did not send a screen image.', 'BAD_PACKET');
       const size = h.readUInt32BE(1), width = h.readUInt16BE(9), height = h.readUInt16BE(11), bpp = h[13];
       if (bpp !== 16 || !width || width > 320 || !height || height > 240 || size > 400000)
-        throw new NspireError('Der Rechner liefert ein unbekanntes Bildformat.', 'BAD_PACKET');
+        throw new NspireError('The calculator sent an unknown image format.', 'BAD_PACKET');
       const parts = [];
       for (let left = size; left > 0;) {
         const b = await this.dataRead();
         const c = b.subarray(1, 1 + Math.min(left, b.length - 1));
-        if (!c.length) throw new NspireError('Bildübertragung abgebrochen.', 'BAD_PACKET');
+        if (!c.length) throw new NspireError('Screen image transfer stopped.', 'BAD_PACKET');
         parts.push(c); left -= c.length;
       }
       return { width, height, rle: Buffer.concat(parts) };
@@ -375,7 +375,7 @@ class Calculator {
     p[4] = 0x08; p[5] = 0x02;
     if (typeof stroke === 'string') {
       const code = KEYS[stroke];
-      if (code === undefined) return Promise.reject(new NspireError('Unbekannte Taste: ' + stroke));
+      if (code === undefined) return Promise.reject(new NspireError('Unknown key: ' + stroke));
       p[6] = (code >>> 16) & 0xFF; p[8] = (code >>> 8) & 0xFF; p[24] = code & 0xFF;
     } else {
       p[6] = stroke.cp & 0xFF; p[7] = (stroke.cp >>> 8) & 0xFF;
@@ -429,8 +429,8 @@ class Calculator {
     return this.service(SID_FILE, async () => {
       await this.dataWrite(Buffer.concat([Buffer.from([0x0D]), padStr(path), Buffer.alloc(1)]));
       const r = await this.dataRead();
-      if (r[1] === 0x0A) throw new NspireError(`„${path}“ wurde auf dem Rechner nicht gefunden.`, 'NOT_FOUND');
-      if (r[1] === 0x0F) throw new NspireError(`„${path}“ ist kein Ordner.`, 'INVALID');
+      if (r[1] === 0x0A) throw new NspireError(`“${path}” was not found on the calculator.`, 'NOT_FOUND');
+      if (r[1] === 0x0F) throw new NspireError(`“${path}” is not a folder.`, 'INVALID');
       const items = [];
       for (let i = 0; i < 100000; i++) {
         await this.dataWrite(Buffer.from([0x0E]));
@@ -462,11 +462,11 @@ class Calculator {
       return true;
     });
   }
-  mkdir(path){ return this.simple(0x0A03, [padStr(path)], `Der Ordner „${base(path)}“ konnte auf dem Rechner nicht angelegt werden (existiert er schon?).`); }
-  rmdir(path){ return this.simple(0x0B03, [padStr(path)], `Der Ordner „${base(path)}“ konnte auf dem Rechner nicht gelöscht werden.`); }
-  remove(path){ return this.simple(0x0901, [padStr(path), Buffer.alloc(1)], `„${base(path)}“ konnte auf dem Rechner nicht gelöscht werden.`); }
-  move(src, dst){ return this.simple(0x2101, [padStr(src), padStr(dst), Buffer.alloc(1)], `„${base(src)}“ konnte auf dem Rechner nicht verschoben/umbenannt werden.`); }
-  copy(src, dst){ return this.simple(0x0C01, [padStr(src), padStr(dst), Buffer.alloc(1)], `„${base(src)}“ konnte auf dem Rechner nicht kopiert werden.`); }
+  mkdir(path){ return this.simple(0x0A03, [padStr(path)], `Could not create the folder “${base(path)}” on the calculator. It may already exist.`); }
+  rmdir(path){ return this.simple(0x0B03, [padStr(path)], `Could not delete the folder “${base(path)}” from the calculator.`); }
+  remove(path){ return this.simple(0x0901, [padStr(path), Buffer.alloc(1)], `Could not delete “${base(path)}” from the calculator.`); }
+  move(src, dst){ return this.simple(0x2101, [padStr(src), padStr(dst), Buffer.alloc(1)], `Could not move or rename “${base(src)}” on the calculator.`); }
+  copy(src, dst){ return this.simple(0x0C01, [padStr(src), padStr(dst), Buffer.alloc(1)], `Could not copy “${base(src)}” on the calculator.`); }
 
   // Manchmal meldet der Rechner am Ende einer Übertragung einen Fehler, obwohl die Datei vollständig angekommen ist.
   // Dann zur Sicherheit Größe prüfen.
@@ -484,7 +484,7 @@ class Calculator {
     return this.service(SID_FILE, async () => {
       await this.dataWrite(Buffer.concat([u16(0x0301), padStr(path), u32(data.length)]));
       const r = await this.dataRead();
-      if (r[0] !== 0x04) throw new NspireError(`„${base(path)}“ konnte nicht auf den Rechner geschrieben werden (zu wenig Speicher oder ungültiger Name?).`, 'FAILED');
+      if (r[0] !== 0x04) throw new NspireError(`Could not write “${base(path)}” to the calculator. Check the name and available storage.`, 'FAILED');
       const max = NAV_MAX_DATA - 1;
       for (let off = 0; off < data.length;) {
         let n = Math.min(max, data.length - off);
@@ -494,7 +494,7 @@ class Calculator {
         off += n;
       }
       const res = await this.dataRead();
-      if (res.length < 2 || res.readUInt16BE(0) !== 0xFF00) throw new NspireError(`Übertragung von „${base(path)}“ fehlgeschlagen (Code ${res.subarray(0, 2).toString('hex')}).`, 'WRITE_RESULT');
+      if (res.length < 2 || res.readUInt16BE(0) !== 0xFF00) throw new NspireError(`Could not transfer “${base(path)}” (code ${res.subarray(0, 2).toString('hex')}).`, 'WRITE_RESULT');
       return true;
     });
   }
@@ -503,14 +503,14 @@ class Calculator {
     return this.service(SID_FILE, async () => {
       await this.dataWrite(Buffer.concat([u16(0x0701), padStr(path)]));
       const r = await this.dataRead();
-      if (r.length < 15 || r.readUInt16BE(0) !== 0x0301) throw new NspireError(`„${base(path)}“ wurde auf dem Rechner nicht gefunden.`, 'NOT_FOUND');
+      if (r.length < 15 || r.readUInt16BE(0) !== 0x0301) throw new NspireError(`“${base(path)}” was not found on the calculator.`, 'NOT_FOUND');
       let left = r.readUInt32BE(11);
       await this.dataWrite(Buffer.from([0x04]));
       const parts = [];
       while (left > 0) {
         const b = await this.dataRead();
         const c = b.subarray(1, 1 + Math.min(left, b.length - 1));
-        if (!c.length) throw new NspireError('Übertragung abgebrochen.', 'FAILED');
+        if (!c.length) throw new NspireError('File transfer stopped.', 'FAILED');
         parts.push(c); left -= c.length;
       }
       await this.dataWrite(u16(0xFF00));
@@ -538,16 +538,16 @@ function decodeScreen({ width, height, rle }){
   }
   return out;
 }
-const gone = () => new NspireError('Der Rechner wurde getrennt.', 'GONE');
+const gone = () => new NspireError('The calculator was disconnected.', 'GONE');
 const isTimeout = e => e && (e.errno === -7 || /TIMED_OUT|TIMEOUT/i.test(String(e.message)));
 function usbError(e){
   const m = String(e && e.message || e);
-  if (/ACCESS|BUSY/i.test(m)) return new NspireError('Der USB-Zugriff auf den Rechner ist blockiert. Schließe andere Programme, die ihn verwenden, und prüfe bei Bedarf die USB-Berechtigungen. Die App versucht es automatisch erneut.', 'BUSY');
+  if (/ACCESS|BUSY/i.test(m)) return new NspireError('USB access to the calculator is blocked. Close other programs using it and check USB permissions if needed. The app will retry automatically.', 'BUSY');
   if (/NOT_SUPPORTED|NOT_FOUND/i.test(m) && process.platform === 'win32')
-    return new NspireError('Windows hat den Rechner noch nicht eingerichtet. Kabel abziehen, einige Sekunden warten und neu einstecken. Hilft das nicht: Abschnitt „Windows“ im README.', 'DRIVER');
-  if (/NO_DEVICE/i.test(m)) return new NspireError('Der Rechner wurde getrennt.', 'GONE');
+    return new NspireError('Windows has not set up the calculator yet. Unplug the cable, wait a few seconds, and reconnect it. If that fails, see the Windows section in the README.', 'DRIVER');
+  if (/NO_DEVICE/i.test(m)) return new NspireError('The calculator was disconnected.', 'GONE');
   if (e instanceof NspireError) return e;
-  return new NspireError('USB-Fehler: ' + m, 'USB');
+  return new NspireError('USB error: ' + m, 'USB');
 }
 
 module.exports = { Calculator, NspireError, VID, PID_CX2, wait, decodeScreen,

@@ -120,11 +120,11 @@ function textToStrokes(text, { mode = 'math', enterAtEnd = false } = {}){
 // Prüft einen Tastendruck, der von der Oberfläche kommt
 function checkStroke(k){
   if (typeof k === 'string') {
-    if (!Object.prototype.hasOwnProperty.call(KEYS, k)) throw new Error('Unbekannte Taste: ' + k);
+    if (!Object.prototype.hasOwnProperty.call(KEYS, k)) throw new Error('Unknown key: ' + k);
     return k;
   }
   if (k && Number.isInteger(k.cp) && isTypable(k.cp)) return { cp: k.cp };
-  throw new Error('Dieses Zeichen kann der Rechner nicht tippen.');
+  throw new Error('The calculator cannot type this character.');
 }
 
 module.exports = { KEYS, textToStrokes, charStroke, checkStroke };

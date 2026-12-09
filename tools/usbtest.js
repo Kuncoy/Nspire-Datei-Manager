@@ -18,33 +18,33 @@ async function until(fn, ms){ const end = Date.now() + ms; while (Date.now() < e
 (async () => {
   const m = new CalcManager(st => log('Status:', st.state, st.message || (st.info ? st.info.name : '')));
   m.start();
-  check(await until(() => m.state === 'ready', 15000), 'Rechner erkannt');
-  if (m.state !== 'ready') throw new Error('Kein Rechner – Test abgebrochen');
+  check(await until(() => m.state === 'ready', 15000), 'Calculator detected');
+  if (m.state !== 'ready') throw new Error('No calculator connected; stopping the test');
 
   // 1. Freigabe nach Leerlauf
   const items = await m.run(c => c.list('/'));
-  check(items.length > 0, `Liste gelesen (${items.length} Einträge)`);
-  check(await until(() => !m.c, 10000), 'USB nach Leerlauf freigegeben');
+  check(items.length > 0, `Read file list (${items.length} entries)`);
+  check(await until(() => !m.c, 10000), 'USB released after idle');
   const other = new Calculator(Calculator.find().dev);
   let otherOk = false;
-  try { await other.open(); otherOk = (await other.list('/')).length > 0; } catch (e) { log('anderes Programm:', e.message); }
+  try { await other.open(); otherOk = (await other.list('/')).length > 0; } catch (e) { log('other program:', e.message); }
   await other.close();
-  check(otherOk, 'Anderes Programm kann den Rechner benutzen');
-  check((await m.run(c => c.list('/'))).length === items.length, 'App verbindet danach selbst wieder');
+  check(otherOk, 'Another program can use the calculator');
+  check((await m.run(c => c.list('/'))).length === items.length, 'App reconnects automatically');
 
   // 2. TI-Software (nachgestellt durch einen Prozess mit passendem Namen)
-  check(await until(() => !m.c, 10000), 'USB vor dem Start der TI-Software im Leerlauf freigegeben');
+  check(await until(() => !m.c, 10000), 'USB released before starting TI software');
   const fakeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nspire-usb-'));
   const fake = path.join(fakeDir, process.platform === 'win32' ? 'TI-Nspire Test.exe' : 'TI-Nspire Test');
   if (process.platform === 'win32') fs.copyFileSync(process.execPath, fake); else fs.symlinkSync(process.execPath, fake);
   const p = spawn(fake, ['-e', 'setTimeout(()=>{},60000)'], { stdio: 'ignore' });
-  check(await until(() => m.state === 'error' && !m.c && m.message.includes('Beende die TI-Nspire-Software'), 10000),
-    'Hinweis „TI-Software schließen“ erscheint ohne weiteren Dateibefehl');
+  check(await until(() => m.state === 'error' && !m.c && m.message.includes('Quit TI-Nspire Student Software'), 10000),
+    'TI software notice appears without another file operation');
   let err = null;
   try { await m.run(c => c.list('/')); } catch (e) { err = e; }
-  check(err && err.code === 'NOT_READY' && !m.c, 'Bei geöffneter TI-Software wird der Rechner nicht angefasst');
+  check(err && err.code === 'NOT_READY' && !m.c, 'Calculator stays idle while TI software is open');
   p.kill(); await wait(200); fs.rmSync(fakeDir, { recursive: true, force: true });
-  check(await until(() => m.state === 'ready', 20000), 'Nach dem Schließen verbindet die App von selbst');
+  check(await until(() => m.state === 'ready', 20000), 'App reconnects after TI software closes');
 
   // 3. Abbruch mitten in einer Übertragung (Verbindung wird hart geschlossen, wie beim Abziehen)
   const name = '/zz_USB_Test.tns', data = Buffer.alloc(3 << 20, 7);
@@ -53,13 +53,13 @@ async function until(fn, ms){ const end = Date.now() + ms; while (Date.now() < e
   await wait(400); m.c.close();
   let e3 = null; try { await job; } catch (e) { e3 = e; }
   const took = Date.now() - start;
-  check(!!e3 && took < 6000, `Übertragung bricht sauber ab (${took} ms: ${e3 ? e3.message : 'kein Fehler'})`);
-  check(await until(() => m.state === 'ready', 15000), 'Danach wieder verbunden');
+  check(!!e3 && took < 6000, `Transfer stops cleanly (${took} ms: ${e3 ? e3.message : 'no error'})`);
+  check(await until(() => m.state === 'ready', 15000), 'Connection recovered');
   const left = (await m.run(c => c.list('/'))).find(i => '/' + i.name === name);
   if (left) await m.run(c => c.remove(name));
-  check(!(await m.run(c => c.list('/'))).some(i => '/' + i.name === name), 'Halbe Testdatei entfernt');
+  check(!(await m.run(c => c.list('/'))).some(i => '/' + i.name === name), 'Partial test file removed');
 
   m.stop();
-  console.log(failed ? `\n✘ ${failed} Prüfung(en) fehlgeschlagen` : '\n✔ USB-Test bestanden');
+  console.log(failed ? `\n✘ ${failed} check(s) failed` : '\n✔ USB tests passed');
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.log('✘', e.message); process.exit(1); });

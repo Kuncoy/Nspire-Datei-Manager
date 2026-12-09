@@ -55,5 +55,5 @@ try {
 } finally { fs.rmSync(T, { recursive: true, force: true }); }
 console.log(checks);
 const ok = /SELFTEST OK status=ready/.test(output) && /aufgeraeumt=true/.test(output) && /identisch=true/.test(checks) && /innen=\*TIMLP0601 Testinhalt innen/.test(checks);
-console.log(ok ? '\n✔ Rechner-Test bestanden' : '\n✘ Rechner-Test fehlgeschlagen');
+console.log(ok ? '\n✔ Calculator test passed' : '\n✘ Calculator test failed');
 process.exit(ok ? 0 : 1);

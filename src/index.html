@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Nspire Datei-Manager</title>
+<title>Nspire File Manager</title>
 <style>
 /* ---------- Farben: Hell und Dunkel folgen dem System (oder der Wahl unter „Ansicht“) ---------- */
 :root{
@@ -86,7 +86,7 @@ button,input,select,textarea,label,.crumb,.menu,.modal,.pick,#toast{-webkit-app-
 #search{width:180px;min-width:0;flex:0 1 180px;height:32px;padding:0 12px 0 30px;border:.5px solid var(--edge);border-radius:999px;outline:none;
   background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5' fill='none' stroke='%238e8e93' stroke-width='1.6'/%3E%3Cpath d='M10 10l4 4' stroke='%238e8e93' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") 11px center/13px no-repeat}
 #search:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
-/* Hauptaktion: Rechner steuern */
+/* Hauptaktion: Control Calculator */
 .tb.prime{flex:none;width:auto;height:34px;gap:8px;padding:0 17px 0 14px;font-weight:600;font-size:13px;white-space:nowrap;color:var(--on-accent);
   background:linear-gradient(color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.25),0 4px 14px color-mix(in srgb,var(--accent) 45%,transparent)}
@@ -205,7 +205,7 @@ body.busy,body.busy *{cursor:progress !important}
   box-shadow:inset 0 1px 0 var(--rim),var(--shadow2);opacity:0;transform:translate(-50%,10px) scale(.96);transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- Rechner steuern ---------- */
+/* ---------- Control Calculator ---------- */
 body.ctl{display:flex;flex-direction:column}
 body.ctl #menubar{flex:none}
 body.ctl #toolbar,body.ctl #taskbar,body.ctl #addr,body.ctl #main,body.ctl #status{display:none}
@@ -387,18 +387,18 @@ body.mac #sortpane .phdr{padding-left:78px}
 <div id="menubar"></div>
 
 <div id="toolbar">
-  <div class="cap glass"><button class="tb" data-cmd="back" data-tip="Zum vorher geöffneten Ordner" data-key="⌘[" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="tb" data-cmd="up" data-tip="Zum übergeordneten Ordner" data-key="⌘↑" aria-label="Nach oben"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
-  <div id="chdr">Inhalt</div>
-  <input id="search" type="search" placeholder="Suchen" spellcheck="false">
-  <button class="tb prime" data-cmd="control" data-tip="Bildschirm sehen und den Rechner bedienen" data-key="⌘T" aria-label="Rechner steuern"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M10 7.8v5.4l4.6-2.7zM8 20.5h8"/></svg><span>Rechner steuern</span></button>
+  <div class="cap glass"><button class="tb" data-cmd="back" data-tip="Go to the previous folder" data-key="⌘[" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="tb" data-cmd="up" data-tip="Go to the parent folder" data-key="⌘↑" aria-label="Go up"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+  <div id="chdr">Files</div>
+  <input id="search" type="search" placeholder="Search" spellcheck="false">
+  <button class="tb prime" data-cmd="control" data-tip="View the screen and control the calculator" data-key="⌘T" aria-label="Control Calculator"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M10 7.8v5.4l4.6-2.7zM8 20.5h8"/></svg><span>Control Calculator</span></button>
 </div>
 
 <div id="taskbar">
-  <div class="cap glass"><button class="tb" data-cmd="newFolder" data-tip="Legt hier einen neuen Ordner an" data-key="⇧⌘N" aria-label="Neuer Ordner"><svg viewBox="0 0 24 24"><path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button class="tb" data-cmd="rename" data-tip="Gibt der Auswahl einen neuen Namen" data-key="F2" aria-label="Umbenennen"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L15.6 5.2a2.1 2.1 0 0 1 3 3L8.4 18.8zM13.8 7l3.2 3.2"/></svg></button><button class="tb" data-cmd="trash" data-tip="Legt die Auswahl in den Papierkorb. Auf dem Rechner wird sie endgültig gelöscht." data-key="⌘⌫" aria-label="Löschen"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l.9 11.2a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7M10 11v5M14 11v5"/></svg></button></div>
-  <div class="cap glass"><button class="tb" data-cmd="cut" data-tip="Merkt die Auswahl zum Verschieben" data-key="⌘X" aria-label="Ausschneiden"><svg viewBox="0 0 24 24"><circle cx="7" cy="17.5" r="2.6"/><circle cx="17" cy="17.5" r="2.6"/><path d="M8.6 15.4L17 4M15.4 15.4L7 4"/></svg></button><button class="tb" data-cmd="copy" data-tip="Merkt die Auswahl zum Kopieren" data-key="⌘C" aria-label="Kopieren"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6V6a2.5 2.5 0 0 0-2.5-2h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6 15"/></svg></button><button class="tb" data-cmd="paste" data-tip="Fügt das Gemerkte in diesen Ordner ein" data-key="⌘V" aria-label="Einfügen"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/></svg></button></div>
-  <div class="cap glass"><button class="tb" data-cmd="import" data-tip="Holt Dateien vom Computer in diesen Ordner" data-key="⌘I" aria-label="Importieren"><svg viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5L16.5 10M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></button><button class="tb" data-cmd="export" data-tip="Speichert eine Kopie der Auswahl an einem anderen Ort" data-key="⌘E" aria-label="Exportieren"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
-  <div class="cap glass"><button class="tb" data-cmd="sortPages" data-tip="Seiten und Probleme eines Dokuments neu ordnen, verschieben oder entfernen" data-key="⌘P" aria-label="Seiten sortieren"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="7" height="6.5" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="6.5" rx="1.6"/><path d="M14 16.8h6.5M17.3 13.6l3.2 3.2-3.2 3.2"/></svg></button></div>
-  <div class="cap glass"><button class="tb" data-cmd="refresh" data-tip="Liest den Ordner neu ein" data-key="⌘R" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M18.5 3.8v4h-4"/></svg></button><button class="tb" data-cmd="chooseRoot" data-tip="Welcher Ordner links unter „Computer“ erscheint" data-key="⌘O" aria-label="Arbeitsordner wählen"><svg viewBox="0 0 24 24"><path d="M3 17V7.5a2 2 0 0 1 2-2h4l2 2h6.5a2 2 0 0 1 2 2V11M3 17l2.6-5.4a1 1 0 0 1 .9-.6H20a1 1 0 0 1 .9 1.4L18.6 17a2.5 2.5 0 0 1-2.3 2H5a2 2 0 0 1-2-2z"/></svg></button></div>
+  <div class="cap glass"><button class="tb" data-cmd="newFolder" data-tip="Create a folder here" data-key="⇧⌘N" aria-label="New Folder"><svg viewBox="0 0 24 24"><path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button class="tb" data-cmd="rename" data-tip="Rename the selection" data-key="F2" aria-label="Rename"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L15.6 5.2a2.1 2.1 0 0 1 3 3L8.4 18.8zM13.8 7l3.2 3.2"/></svg></button><button class="tb" data-cmd="trash" data-tip="Move the selection to Trash. Deletion on the calculator is permanent." data-key="⌘⌫" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l.9 11.2a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7M10 11v5M14 11v5"/></svg></button></div>
+  <div class="cap glass"><button class="tb" data-cmd="cut" data-tip="Cut the selection" data-key="⌘X" aria-label="Cut"><svg viewBox="0 0 24 24"><circle cx="7" cy="17.5" r="2.6"/><circle cx="17" cy="17.5" r="2.6"/><path d="M8.6 15.4L17 4M15.4 15.4L7 4"/></svg></button><button class="tb" data-cmd="copy" data-tip="Copy the selection" data-key="⌘C" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6V6a2.5 2.5 0 0 0-2.5-2h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6 15"/></svg></button><button class="tb" data-cmd="paste" data-tip="Paste into this folder" data-key="⌘V" aria-label="Paste"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/></svg></button></div>
+  <div class="cap glass"><button class="tb" data-cmd="import" data-tip="Import files from your computer into this folder" data-key="⌘I" aria-label="Import"><svg viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5L16.5 10M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></button><button class="tb" data-cmd="export" data-tip="Save a copy of the selection elsewhere" data-key="⌘E" aria-label="Export"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
+  <div class="cap glass"><button class="tb" data-cmd="sortPages" data-tip="Reorder, move, or remove pages and problems in a document" data-key="⌘P" aria-label="Sort Pages"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="7" height="6.5" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="6.5" rx="1.6"/><path d="M14 16.8h6.5M17.3 13.6l3.2 3.2-3.2 3.2"/></svg></button></div>
+  <div class="cap glass"><button class="tb" data-cmd="refresh" data-tip="Reload this folder" data-key="⌘R" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M18.5 3.8v4h-4"/></svg></button><button class="tb" data-cmd="chooseRoot" data-tip="Choose the folder shown under Computer" data-key="⌘O" aria-label="Choose Working Folder"><svg viewBox="0 0 24 24"><path d="M3 17V7.5a2 2 0 0 1 2-2h4l2 2h6.5a2 2 0 0 1 2 2V11M3 17l2.6-5.4a1 1 0 0 1 .9-.6H20a1 1 0 0 1 .9 1.4L18.6 17a2.5 2.5 0 0 1-2.3 2H5a2 2 0 0 1-2-2z"/></svg></button></div>
 </div>
 
 <div id="addr"><div id="crumbs"></div></div>
@@ -412,7 +412,7 @@ body.mac #sortpane .phdr{padding-left:78px}
   <div id="content">
     <div id="listwrap">
       <div class="grid" id="lhdr">
-        <div data-sort="name">Name</div><div data-sort="type">Typ</div><div data-sort="size" class="num">Größe</div><div data-sort="mtime">Geändert am</div>
+        <div data-sort="name">Name</div><div data-sort="type">Type</div><div data-sort="size" class="num">Size</div><div data-sort="mtime">Date Modified</div>
       </div>
       <div id="rows"></div>
       <div id="empty" hidden></div>
@@ -423,30 +423,30 @@ body.mac #sortpane .phdr{padding-left:78px}
 <div id="control" hidden>
   <div class="pane" id="screenpane">
     <div class="phdr dragbar">
-      <button class="btn" id="ctlback" title="Zurück zu den Dateien">‹<span class="wide"> Dateien</span></button> <span id="ctltitle">Rechner steuern</span> <span class="grow"></span>
-      <button class="btn" id="rec">● Aufnehmen</button><button class="btn" id="shotcopy" title="Bild kopieren"><span class="wide">Bild </span><span class="verb">kopieren</span></button><button class="btn" id="shotsave" title="Bild speichern"><span class="wide">Bild </span><span class="verb">speichern …</span></button>
+      <button class="btn" id="ctlback" title="Back to files">‹<span class="wide"> Files</span></button> <span id="ctltitle">Control Calculator</span> <span class="grow"></span>
+      <button class="btn" id="rec">● Record</button><button class="btn" id="shotcopy" title="Copy image"><span class="verb">Copy</span><span class="wide"> Image</span></button><button class="btn" id="shotsave" title="Save image"><span class="verb">Save</span><span class="wide"> Image</span> …</button>
     </div>
     <div id="screenarea">
-      <div id="screenbox"><canvas id="screen" width="320" height="240"></canvas><div id="screenmsg" hidden></div><textarea id="kbd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tastatur an den Rechner"></textarea></div>
-      <div class="hint"><span class="on">Tastatur und Maus gehen an den Rechner: klicken, ziehen oder scrollen, Rechtsklick = Kontextmenü.</span><span class="off">Auf den Bildschirm klicken, um auf dem Rechner zu tippen.</span></div>
+      <div id="screenbox"><canvas id="screen" width="320" height="240"></canvas><div id="screenmsg" hidden></div><textarea id="kbd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Calculator keyboard input"></textarea></div>
+      <div class="hint"><span class="on">Click, drag, or scroll to control the calculator. Right-click to open its context menu.</span><span class="off">Click the screen to type on the calculator.</span></div>
     </div>
   </div>
   <div class="pane" id="tools">
-    <div class="phdr dragbar" id="tabs"><div class="seg"><button class="on" data-tab="pad">Tasten</button><button data-tab="formula">Formel schreiben</button></div></div>
-    <div id="padwrap"><div id="pad" role="group" aria-label="Tastenfeld des TI-Nspire CX II-T CAS"></div></div>
+    <div class="phdr dragbar" id="tabs"><div class="seg"><button class="on" data-tab="pad">Keypad</button><button data-tab="formula">Enter Formula</button></div></div>
+    <div id="padwrap"><div id="pad" role="group" aria-label="TI-Nspire CX II-T CAS keypad"></div></div>
     <div id="fbox" hidden>
-      <textarea id="formula" spellcheck="false" placeholder="z. B.  x=(-b+√(b^2-4ac))/(2a)"></textarea>
+      <textarea id="formula" spellcheck="false" placeholder="e.g. x=(-b+√(b^2-4ac))/(2a)"></textarea>
       <div class="frow">
-        <select id="fmode" title="Rechnung: Potenzen und Vorzeichen werden richtig gesetzt. Text: genau so tippen."><option value="math">Rechnung</option><option value="text">Text</option></select>
-        <label><input type="checkbox" id="fenter"> danach Enter</label>
+        <select id="fmode" title="Math mode formats exponents and signs. Text mode types exactly what you enter."><option value="math">Math</option><option value="text">Text</option></select>
+        <label><input type="checkbox" id="fenter"> Press Enter afterward</label>
       </div>
       <div class="frow">
-        <button class="btn pri" id="fsend" title="⌘↩" disabled>An Rechner senden</button>
-        <button class="btn" id="fstop" disabled>Stopp</button>
-        <button class="btn" id="fsave">Merken</button>
+        <button class="btn pri" id="fsend" title="⌘↩" disabled>Send to Calculator</button>
+        <button class="btn" id="fstop" disabled>Stop</button>
+        <button class="btn" id="fsave">Save Formula</button>
       </div>
       <div id="finfo"></div>
-      <div class="frow"><button class="btn" id="mathbox" title="In Notes: ein Feld für Rechnungen einfügen (ctrl+M)">Mathe-Feld einfügen (Notes)</button></div>
+      <div class="frow"><button class="btn" id="mathbox" title="Insert a math box in Notes (Ctrl+M)">Insert Math Box (Notes)</button></div>
       <progress id="fprog" hidden></progress>
       <div id="flist"></div>
     </div>
@@ -456,14 +456,14 @@ body.mac #sortpane .phdr{padding-left:78px}
 <div id="sorter" hidden>
   <div class="pane" id="sortpane">
     <div class="phdr dragbar" id="sorthdr">
-      <button class="btn" id="srtback" title="Zurück zu den Dateien">‹<span class="wide"> Dateien</span></button>
-      <span id="srttitle">Seiten sortieren</span><span id="srtwhere"></span><span class="grow"></span>
-      <div class="cap glass"><button class="tb" id="srtundo" data-need="undo" title="Widerrufen" aria-label="Widerrufen"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="tb" id="srtredo" data-need="redo" title="Wiederholen" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
-      <button class="btn" id="srtnew" title="Neues Problem anlegen (mit der Auswahl, falls Seiten ausgewählt sind)">+ Problem</button>
-      <button class="btn" id="srtdel" data-need="sel" title="Ausgewählte Seiten entfernen">Entfernen</button>
-      <button class="btn" id="srtbackups" title="Ordner mit den Sicherungen der Originale öffnen">Sicherungen</button>
-      <button class="btn" id="srtcopy" title="Als neue Datei daneben sichern, das Original bleibt">Als Kopie<span class="wide"> sichern</span></button>
-      <button class="btn pri" id="srtsave" data-need="save" title="Neue Reihenfolge sichern">Sichern</button>
+      <button class="btn" id="srtback" title="Back to files">‹<span class="wide"> Files</span></button>
+      <span id="srttitle">Sort Pages</span><span id="srtwhere"></span><span class="grow"></span>
+      <div class="cap glass"><button class="tb" id="srtundo" data-need="undo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="tb" id="srtredo" data-need="redo" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
+      <button class="btn" id="srtnew" title="Create a problem using the selected pages">+ Problem</button>
+      <button class="btn" id="srtdel" data-need="sel" title="Remove the selected pages">Remove</button>
+      <button class="btn" id="srtbackups" title="Open the folder containing the original backups">Backups</button>
+      <button class="btn" id="srtcopy" title="Save a separate copy in the same folder">Save<span class="wide"> as Copy</span></button>
+      <button class="btn pri" id="srtsave" data-need="save" title="Save the new order">Save</button>
     </div>
     <div id="srtbody" tabindex="-1"><div id="srtlist"></div></div>
     <div id="srtinfo"></div>
@@ -488,8 +488,8 @@ const FILEMGR = IS_MAC ? 'Finder' : 'Explorer';
 document.body.classList.toggle('mac', ELECTRON && IS_MAC);
 window.addEventListener('blur', () => document.body.classList.add('inactive'));
 window.addEventListener('focus', () => document.body.classList.remove('inactive'));
-// Tastenkürzel für Windows umschreiben (⌘ → Strg usw.)
-const kl = k => IS_MAC || !k ? (k || '') : k === '⌘⌫' ? 'Entf' : k.replace('⇧⌘', 'Strg+Umschalt+').replace(/⌘/g, 'Strg+').replace(/⌥/g, 'Alt').replace(/↩/g, 'Enter').replace(/⌫/g, 'Rücktaste');
+// Keyboard Shortcuts für Windows umschreiben (⌘ → Strg usw.)
+const kl = k => IS_MAC || !k ? (k || '') : k === '⌘⌫' ? 'Delete' : k.replace('⇧⌘', 'Ctrl+Shift+').replace(/⌘/g, 'Ctrl+').replace(/⌥/g, 'Alt').replace(/↩/g, 'Enter').replace(/⌫/g, 'Backspace');
 const copyMod = e => IS_MAC ? e.altKey : e.ctrlKey;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -500,8 +500,8 @@ const base = p => p.slice(p.lastIndexOf('/') + 1);
 const parent = p => p.slice(0, p.lastIndexOf('/')) || '/';
 const ext = n => { const i = n.lastIndexOf('.'); return i > 0 ? n.slice(i + 1).toLowerCase() : ''; };
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-function fmtSize(b){ if (b < 1024) return b + ' B'; if (b < 1048576) return Math.ceil(b / 1024) + ' KB'; return (b / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
-function fmtDate(ms){ if (!ms) return ''; return new Date(ms).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
+function fmtSize(b){ if (b < 1024) return b + ' B'; if (b < 1048576) return Math.ceil(b / 1024) + ' KB'; return (b / 1048576).toFixed(1) + ' MB'; }
+function fmtDate(ms){ if (!ms) return ''; return new Date(ms).toLocaleString('en-GB', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
 
 /* ---------- Symbole ---------- */
 const ICON = {
@@ -516,12 +516,12 @@ const ICON = {
   folderOpen:`<svg class="ic" viewBox="0 0 16 16"><path d="M1 4c0-.8.6-1.4 1.4-1.4h3.3c.4 0 .8.2 1.1.5l.9.9h5.9c.8 0 1.4.6 1.4 1.4v6.2c0 .8-.6 1.4-1.4 1.4H2.4c-.8 0-1.4-.6-1.4-1.4z" fill="#3a9fe8"/><path d="M1 6.4c0-.6.5-1.1 1.1-1.1h11.8c.6 0 1.1.5 1.1 1.1v5.2c0 .8-.6 1.4-1.4 1.4H2.4c-.8 0-1.4-.6-1.4-1.4z" fill="#6cc4f8"/></svg>`,
 };
 const TYPES = {
-  tns:['TI-Nspire Dokument','tns'], tnsp:['TI-Nspire Dokument','tns'], tno:['TI-Nspire Dokument (alt)','tns'], tnc:['TI-Nspire Dokument (alt)','tns'],
-  tco2:['Betriebssystem-Datei','os'], tcc2:['Betriebssystem-Datei','os'], tct2:['Betriebssystem-Datei','os'], tco:['Betriebssystem-Datei','os'], tcc:['Betriebssystem-Datei','os'], tlo:['Betriebssystem-Datei','os'],
-  py:['Python-Skript','py'], jpg:['JPEG-Bild','img'], jpeg:['JPEG-Bild','img'], png:['PNG-Bild','img'], gif:['GIF-Bild','img'], bmp:['BMP-Bild','img'],
-  pdf:['PDF-Dokument','file'], txt:['Textdatei','file'], csv:['CSV-Tabelle','file']
+  tns:['TI-Nspire Document','tns'], tnsp:['TI-Nspire Document','tns'], tno:['TI-Nspire Document (legacy)','tns'], tnc:['TI-Nspire Document (legacy)','tns'],
+  tco2:['Operating System File','os'], tcc2:['Operating System File','os'], tct2:['Operating System File','os'], tco:['Operating System File','os'], tcc:['Operating System File','os'], tlo:['Operating System File','os'],
+  py:['Python Script','py'], jpg:['JPEG Image','img'], jpeg:['JPEG Image','img'], png:['PNG Image','img'], gif:['GIF Image','img'], bmp:['BMP Image','img'],
+  pdf:['PDF Document','file'], txt:['Text File','file'], csv:['CSV Table','file']
 };
-function typeOf(it){ if (it.dir) return ['Dateiordner','folder']; const e = ext(it.name); return TYPES[e] || [e ? e.toUpperCase() + '-Datei' : 'Datei', 'file']; }
+function typeOf(it){ if (it.dir) return ['Folder','folder']; const e = ext(it.name); return TYPES[e] || [e ? e.toUpperCase() + ' File' : 'File', 'file']; }
 
 /* ---------- Zustand ---------- */
 const CALC = 'nspire:';
@@ -546,49 +546,49 @@ async function appearance(theme){
   S.theme = a.theme;
 }
 const C = {
-  back:      {label:'Zurück', key:'⌘[', run:goBack, on:() => S.hist.length > 0},
-  up:        {label:'Übergeordneter Ordner', key:'⌘↑', run:goUp, on:() => S.cwd !== rootOf(S.cwd).path},
-  open:      {label:'Öffnen', key:'↩', run:openSel, on:hasSel},
-  sortPages: {label:'Seiten sortieren …', key:'⌘P', run:() => SORT.show(selItems()[0].path), on:() => S.sel.size === 1 && isTns(selItems()[0])},
-  docSave:   {label:'Sichern', key:'⌘S', run:() => SORT.save(false), on:() => SORT.canSave()},
-  docSaveCopy:{label:'Als Kopie sichern', key:'⇧⌘S', run:() => SORT.save(true), on:() => SORT.canCopy()},
-  docBackups:{label:'Sicherungen zeigen', run:() => api('docBackups'), on:() => ELECTRON},
-  undo:      {label:'Widerrufen', key:'⌘Z', run:() => SORT.undo(), on:() => SORT.canUndo()},
-  redo:      {label:'Wiederholen', key:'⇧⌘Z', run:() => SORT.redo(), on:() => SORT.canRedo()},
-  reveal:    {label:'Im ' + FILEMGR + ' zeigen', run:revealSel, on:() => NATIVE && !isCalcPath(S.cwd)},
-  newFolder: {label:'Neuer Ordner', key:'⇧⌘N', run:newFolder},
-  rename:    {label:'Umbenennen', key:'F2', run:() => startRename([...S.sel][0]), on:() => S.sel.size === 1},
-  duplicate: {label:'Duplizieren', key:'⌘D', run:duplicateSel, on:hasSel},
-  cut:       {label:'Ausschneiden', key:'⌘X', run:() => setClip('cut'), on:hasSel},
-  copy:      {label:'Kopieren', key:'⌘C', run:() => setClip('copy'), on:hasSel},
-  paste:     {label:'Einfügen', key:'⌘V', run:paste, on:() => !!S.clip},
-  trash:     {label:'In den Papierkorb legen', key:'⌘⌫', run:trashSel, on:hasSel},
-  selectAll: {label:'Alles auswählen', key:'⌘A', run:() => SORT.open ? SORT.selectAll() : selectAll()},
-  import:    {label:'Importieren …', key:'⌘I', run:importFiles},
-  export:    {label:'Exportieren …', key:'⌘E', run:exportSel, on:hasSel},
-  chooseRoot:{label:'Arbeitsordner wählen …', key:'⌘O', run:chooseRoot},
-  refresh:   {label:'Aktualisieren', key:'⌘R', run:() => load(true)},
-  sortName:  sortCmd('name', 'Nach Name sortieren'),
-  sortType:  sortCmd('type', 'Nach Typ sortieren'),
-  sortSize:  sortCmd('size', 'Nach Größe sortieren'),
-  sortDate:  sortCmd('mtime', 'Nach Datum sortieren'),
-  control:   {label:'Rechner steuern', key:'⌘T', run:() => CTL.show(), on:calcReady},
-  calcOpen:  {label:'Rechner öffnen', run:() => navigate(S.calc.root.path), on:calcReady},
-  calcInfo:  {label:'Rechner-Informationen …', run:showCalcInfo, on:calcReady},
-  calcReconnect: {label:'Erneut verbinden', run:() => api('calcReconnect'), on:() => ELECTRON},
-  themeAuto: themeCmd('system', 'Erscheinungsbild: Automatisch'),
-  themeLight:themeCmd('light', 'Erscheinungsbild: Hell'),
-  themeDark: themeCmd('dark', 'Erscheinungsbild: Dunkel'),
-  shortcuts: {label:'Tastenkürzel', run:showShortcuts},
-  checkUpdates: {label:'Nach Updates suchen …', run:() => { toast('Suche nach Updates …'); return api('checkUpdates'); }, on:() => ELECTRON},
-  about:     {label:'Über Nspire Datei-Manager', run:showAbout}
+  back:      {label:'Back', key:'⌘[', run:goBack, on:() => S.hist.length > 0},
+  up:        {label:'Parent Folder', key:'⌘↑', run:goUp, on:() => S.cwd !== rootOf(S.cwd).path},
+  open:      {label:'Open', key:'↩', run:openSel, on:hasSel},
+  sortPages: {label:'Sort Pages …', key:'⌘P', run:() => SORT.show(selItems()[0].path), on:() => S.sel.size === 1 && isTns(selItems()[0])},
+  docSave:   {label:'Save', key:'⌘S', run:() => SORT.save(false), on:() => SORT.canSave()},
+  docSaveCopy:{label:'Save as Copy', key:'⇧⌘S', run:() => SORT.save(true), on:() => SORT.canCopy()},
+  docBackups:{label:'Show Backups', run:() => api('docBackups'), on:() => ELECTRON},
+  undo:      {label:'Undo', key:'⌘Z', run:() => SORT.undo(), on:() => SORT.canUndo()},
+  redo:      {label:'Redo', key:'⇧⌘Z', run:() => SORT.redo(), on:() => SORT.canRedo()},
+  reveal:    {label:'Show in ' + FILEMGR, run:revealSel, on:() => NATIVE && !isCalcPath(S.cwd)},
+  newFolder: {label:'New Folder', key:'⇧⌘N', run:newFolder},
+  rename:    {label:'Rename', key:'F2', run:() => startRename([...S.sel][0]), on:() => S.sel.size === 1},
+  duplicate: {label:'Duplicate', key:'⌘D', run:duplicateSel, on:hasSel},
+  cut:       {label:'Cut', key:'⌘X', run:() => setClip('cut'), on:hasSel},
+  copy:      {label:'Copy', key:'⌘C', run:() => setClip('copy'), on:hasSel},
+  paste:     {label:'Paste', key:'⌘V', run:paste, on:() => !!S.clip},
+  trash:     {label:'Move to Trash', key:'⌘⌫', run:trashSel, on:hasSel},
+  selectAll: {label:'Select All', key:'⌘A', run:() => SORT.open ? SORT.selectAll() : selectAll()},
+  import:    {label:'Import …', key:'⌘I', run:importFiles},
+  export:    {label:'Export …', key:'⌘E', run:exportSel, on:hasSel},
+  chooseRoot:{label:'Choose Working Folder …', key:'⌘O', run:chooseRoot},
+  refresh:   {label:'Refresh', key:'⌘R', run:() => load(true)},
+  sortName:  sortCmd('name', 'Sort by Name'),
+  sortType:  sortCmd('type', 'Sort by Type'),
+  sortSize:  sortCmd('size', 'Sort by Size'),
+  sortDate:  sortCmd('mtime', 'Sort by Date'),
+  control:   {label:'Control Calculator', key:'⌘T', run:() => CTL.show(), on:calcReady},
+  calcOpen:  {label:'Open Calculator', run:() => navigate(S.calc.root.path), on:calcReady},
+  calcInfo:  {label:'Calculator Information …', run:showCalcInfo, on:calcReady},
+  calcReconnect: {label:'Reconnect', run:() => api('calcReconnect'), on:() => ELECTRON},
+  themeAuto: themeCmd('system', 'Appearance: System'),
+  themeLight:themeCmd('light', 'Appearance: Light'),
+  themeDark: themeCmd('dark', 'Appearance: Dark'),
+  shortcuts: {label:'Keyboard Shortcuts', run:showShortcuts},
+  checkUpdates: {label:'Check for Updates …', run:() => { toast('Checking for updates …'); return api('checkUpdates'); }, on:() => ELECTRON},
+  about:     {label:'About Nspire File Manager', run:showAbout}
 };
 const MENUS = {
-  'Datei':      ['newFolder','import','export','-','open','sortPages','reveal','-','docSave','docSaveCopy','docBackups','-','chooseRoot'],
-  'Bearbeiten': ['undo','redo','-','cut','copy','paste','duplicate','-','rename','trash','-','selectAll'],
-  'Ansicht':    ['refresh','-','sortName','sortType','sortSize','sortDate','-','themeAuto','themeLight','themeDark','-','back','up'],
-  'Rechner':    ['control','calcOpen','calcInfo','-','calcReconnect'],
-  'Hilfe':      ['shortcuts','checkUpdates','about']
+  'File':      ['newFolder','import','export','-','open','sortPages','reveal','-','docSave','docSaveCopy','docBackups','-','chooseRoot'],
+  'Edit': ['undo','redo','-','cut','copy','paste','duplicate','-','rename','trash','-','selectAll'],
+  'View':    ['refresh','-','sortName','sortType','sortSize','sortDate','-','themeAuto','themeLight','themeDark','-','back','up'],
+  'Calculator':    ['control','calcOpen','calcInfo','-','calcReconnect'],
+  'Help':      ['shortcuts','checkUpdates','about']
 };
 // In der Steuern-Ansicht gelten nur die Befehle rund um den Rechner, im Seitensortierer nur seine eigenen
 const ALWAYS = ['shortcuts','checkUpdates','about','themeAuto','themeLight','themeDark'];
@@ -633,9 +633,9 @@ async function onCalcStatus(st){
   S.calc = st || {state:'none'};
   CTL.statusChanged(); SORT.statusChanged();
   if (S.calc.root) S.expanded.add(S.calc.root.path);
-  if (was !== 'ready' && S.calc.state === 'ready') toast('Rechner verbunden: ' + S.calc.root.name);
+  if (was !== 'ready' && S.calc.state === 'ready') toast('Calculator connected: ' + S.calc.root.name);
   if (was === 'ready' && S.calc.state !== 'ready') {
-    toast(S.calc.message || 'Rechner getrennt.');
+    toast(S.calc.message || 'Calculator disconnected.');
     if (S.clip) { S.clip.paths = S.clip.paths.filter(x => !isCalcPath(x)); if (!S.clip.paths.length) S.clip = null; }
     S.hist = S.hist.filter(x => !isCalcPath(x));
     if (isCalcPath(S.cwd)) { S.cwd = S.root.path; return load(); }
@@ -649,8 +649,8 @@ function cmp(a, b){
   const k = S.sort.key; let r = 0;
   if (k === 'size') r = (a.dir ? a.count || 0 : a.size) - (b.dir ? b.count || 0 : b.size);
   else if (k === 'mtime') r = a.mtime - b.mtime;
-  else if (k === 'type') r = typeOf(a)[0].localeCompare(typeOf(b)[0], 'de');
-  if (!r) r = a.name.localeCompare(b.name, 'de', {numeric:true, sensitivity:'base'});
+  else if (k === 'type') r = typeOf(a)[0].localeCompare(typeOf(b)[0], 'en');
+  if (!r) r = a.name.localeCompare(b.name, 'en', {numeric:true, sensitivity:'base'});
   return r * S.sort.dir;
 }
 
@@ -663,17 +663,17 @@ function renderList(){
     const r = el('div', 'row grid' + (S.sel.has(it.path) ? ' sel' : '') + (cut && cut.has(it.path) ? ' cut' : ''));
     r.dataset.path = it.path; r.draggable = true;
     r.innerHTML = `<div class="c name">${ICON[ic]}<span class="nm">${esc(it.name)}</span></div><div class="c">${esc(tn)}</div>`
-      + `<div class="c num">${it.dir ? (it.count == null ? '' : plural(it.count, 'Objekt', 'Objekte')) : fmtSize(it.size)}</div><div class="c">${fmtDate(it.mtime)}</div>`;
+      + `<div class="c num">${it.dir ? (it.count == null ? '' : plural(it.count, 'item', 'items')) : fmtSize(it.size)}</div><div class="c">${fmtDate(it.mtime)}</div>`;
     return r;
   }));
   const empty = $('#empty');
   empty.hidden = S.vis.length > 0;
-  empty.textContent = S.filter ? `Keine Treffer für „${S.filter}“.` : 'Dieser Ordner ist leer. Ziehe Dateien hierher oder verwende „Importieren“.';
+  empty.textContent = S.filter ? `No results for “${S.filter}”.` : 'This folder is empty. Drop files here or use Import.';
   document.querySelectorAll('#lhdr div').forEach(h => {
     const k = h.dataset.sort; h.querySelector('.arrow')?.remove();
     if (k === S.sort.key) h.appendChild(el('span', 'arrow', S.sort.dir > 0 ? '▲' : '▼'));
   });
-  $('#chdr').innerHTML = esc(S.cwd === rootOf(S.cwd).path ? rootOf(S.cwd).name : base(S.cwd)) + (isCalcPath(S.cwd) ? '<small>auf dem Rechner</small>' : '');
+  $('#chdr').innerHTML = esc(S.cwd === rootOf(S.cwd).path ? rootOf(S.cwd).name : base(S.cwd)) + (isCalcPath(S.cwd) ? '<small>on the calculator</small>' : '');
 }
 
 function updateSel(){
@@ -683,15 +683,15 @@ function updateSel(){
 }
 
 function renderStatus(){
-  $('#st1').textContent = plural(S.vis.length, 'Objekt', 'Objekte') + (S.filter ? ' (gefiltert)' : '');
+  $('#st1').textContent = plural(S.vis.length, 'item', 'items') + (S.filter ? ' (filtered)' : '');
   const sel = selItems();
   const size = sel.filter(i => !i.dir).reduce((s, i) => s + i.size, 0);
-  $('#st2').textContent = sel.length ? `${sel.length} ausgewählt` + (size ? ` · ${fmtSize(size)}` : '') : '';
-  if (S.busy) $('#st2').innerHTML = '<span class="spin"></span>Übertrage mit dem Rechner …';
-  const demo = NATIVE ? '' : '<span class="demo">Demo-Modus (Browser) · </span>';
+  $('#st2').textContent = sel.length ? `${sel.length} selected` + (size ? ` · ${fmtSize(size)}` : '') : '';
+  if (S.busy) $('#st2').innerHTML = '<span class="spin"></span>Transferring files with the calculator …';
+  const demo = NATIVE ? '' : '<span class="demo">Browser demo · </span>';
   if (isCalcPath(S.cwd) && S.calc.info) {
     const i = S.calc.info;
-    $('#st3').innerHTML = demo + esc(`Rechner: ${S.calc.root.name} · OS ${i.os} · ${fmtSize(i.storageFree)} von ${fmtSize(i.storageTotal)} frei`);
+    $('#st3').innerHTML = demo + esc(`Calculator: ${S.calc.root.name} · OS ${i.os} · ${fmtSize(i.storageFree)} free of ${fmtSize(i.storageTotal)}`);
   } else $('#st3').innerHTML = demo + esc(S.root.path.replace(/^(\/Users\/[^/]+|[A-Za-z]:\/Users\/[^/]+)/i, '~'));
 }
 
@@ -703,7 +703,7 @@ function updateToolbar(){
 let menuSent = '';
 function syncMenu(){
   if (!ELECTRON || !IS_MAC || !S.root) return;
-  // Widerrufen/Alles auswählen bleiben an: in Textfeldern gelten sie dem Text
+  // Undo/Select All bleiben an: in Textfeldern gelten sie dem Text
   const state = {off: Object.keys(C).filter(id => !enabled(id) && !['undo','redo','selectAll'].includes(id)), sort: {name:'sortName', type:'sortType', size:'sortSize', mtime:'sortDate'}[S.sort.key]};
   const key = JSON.stringify(state);
   if (key !== menuSent) { menuSent = key; api('menuState', state).catch(() => {}); }
@@ -726,7 +726,7 @@ async function children(path){
   if (!S.tree.has(path)) {
     let l = [];
     try { l = await api('list', {path}); } catch (e) {}
-    S.tree.set(path, l.sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name, 'de', {numeric:true, sensitivity:'base'})));
+    S.tree.set(path, l.sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name, 'en', {numeric:true, sensitivity:'base'})));
   }
   return S.tree.get(path);
 }
@@ -751,17 +751,17 @@ async function renderTree(){
         frag.appendChild(f);
       }
     }
-    if (!kids.length) { const none = el('div', 'tnone', 'leer'); none.style.paddingLeft = (22 + (depth + 1) * 14) + 'px'; frag.appendChild(none); }
+    if (!kids.length) { const none = el('div', 'tnone', 'empty'); none.style.paddingLeft = (22 + (depth + 1) * 14) + 'px'; frag.appendChild(none); }
   }
   frag.appendChild(el('div', 'tsec', 'Computer'));
   await add(S.root.path, S.root.name, 0, true, true);
   if (ELECTRON || !NATIVE) {
-    frag.appendChild(el('div', 'tsec', 'Rechner'));
+    frag.appendChild(el('div', 'tsec', 'Calculator'));
     const st = S.calc.state;
     if (st === 'ready') await add(S.calc.root.path, S.calc.root.name, 0, true, true);
-    else if (st === 'connecting') frag.appendChild(el('div', 'tinfo', '<span class="spin"></span>Verbinde mit dem Rechner …'));
-    else if (st === 'error') frag.appendChild(el('div', 'tinfo err', esc(S.calc.message || 'Verbindung fehlgeschlagen.') + '<br><a data-act="reconnect">Erneut versuchen</a>'));
-    else frag.appendChild(el('div', 'tinfo', 'Kein Rechner angeschlossen.<br>Schließe deinen TI-Nspire CX II per USB an und schalte ihn ein.'));
+    else if (st === 'connecting') frag.appendChild(el('div', 'tinfo', '<span class="spin"></span>Connecting to the calculator …'));
+    else if (st === 'error') frag.appendChild(el('div', 'tinfo err', esc(S.calc.message || 'Connection failed.') + '<br><a data-act="reconnect">Try Again</a>'));
+    else frag.appendChild(el('div', 'tinfo', 'No calculator connected.<br>Connect your TI-Nspire CX II by USB and turn it on.'));
   }
   if (gen === treeGen) $('#tree').replaceChildren(frag);
 }
@@ -782,9 +782,9 @@ function goUp(){ if (S.cwd !== rootOf(S.cwd).path) return navigate(parent(S.cwd)
 async function openSel(){
   const sel = selItems(); if (!sel.length) return;
   if (sel.length === 1 && sel[0].dir) return navigate(sel[0].path);
-  if (!NATIVE) return toast('Dateien öffnen geht nur in der App.');
+  if (!NATIVE) return toast('Open files in the desktop app.');
   for (const it of sel) await api(it.dir ? 'reveal' : 'open', {path:it.path});
-  if (sel.some(i => isCalcPath(i.path))) toast('Eine Kopie vom Rechner wurde geöffnet. Änderungen daran landen nicht automatisch auf dem Rechner.');
+  if (sel.some(i => isCalcPath(i.path))) toast('Opened a copy from the calculator. Transfer it back to apply any changes there.');
 }
 async function revealSel(){ await api('reveal', {path: [...S.sel][0] || S.cwd}); }
 
@@ -795,7 +795,7 @@ function setSort(key){ S.sort = S.sort.key === key ? {key, dir:-S.sort.dir} : {k
 
 /* ---------- Dateioperationen ---------- */
 async function newFolder(){
-  const p = await api('mkdir', {parent:S.cwd, name:'Neuer Ordner'});
+  const p = await api('mkdir', {parent:S.cwd, name:'New Folder'});
   S.filter = ''; $('#search').value = '';
   await load(); selectOnly([p]); startRename(p);
 }
@@ -823,11 +823,11 @@ function startRename(path){
 }
 function fixClip(oldP, newP){ if (S.clip) S.clip.paths = S.clip.paths.map(p => p === oldP ? newP : p.startsWith(oldP + '/') ? newP + p.slice(oldP.length) : p); }
 
-async function duplicateSel(){ const out = await api('copy', {paths:[...S.sel], dest:S.cwd}); await load(); selectOnly(out); toast(plural(out.length, 'Objekt', 'Objekte') + ' dupliziert.'); }
+async function duplicateSel(){ const out = await api('copy', {paths:[...S.sel], dest:S.cwd}); await load(); selectOnly(out); toast(plural(out.length, 'item', 'items') + ' duplicated.'); }
 
 function setClip(mode){
   S.clip = {mode, paths:[...S.sel]}; renderList(); updateToolbar();
-  toast(plural(S.clip.paths.length, 'Objekt', 'Objekte') + (mode === 'cut' ? ' ausgeschnitten – mit ' + kl('⌘V') + ' einfügen.' : ' kopiert – mit ' + kl('⌘V') + ' einfügen.'));
+  toast(plural(S.clip.paths.length, 'item', 'items') + (mode === 'cut' ? ' cut. Paste with ' + kl('⌘V') + '.' : ' copied. Paste with ' + kl('⌘V') + '.'));
 }
 async function paste(){
   const {mode, paths} = S.clip;
@@ -842,36 +842,36 @@ async function transfer(paths, dest, copy, quiet){
   if (!copy) for (let i = 0; i < paths.length; i++) fixClip(paths[i], out[i]);
   await load(true);
   const where = dest === rootOf(dest).path ? rootOf(dest).name : base(dest);
-  toast(`${plural(out.length, 'Objekt', 'Objekte')} nach „${where}“ ${copy ? 'kopiert' : 'verschoben'}.`);
+  toast(`${plural(out.length, 'item', 'items')} ${copy ? 'copied' : 'moved'} to “${where}”.`);
   return dest === S.cwd ? out : null;
 }
 
 async function trashSel(){
   const sel = selItems(); if (!sel.length) return;
-  const what = sel.length === 1 ? `„${sel[0].name}“` : `diese ${sel.length} Objekte`;
+  const what = sel.length === 1 ? `“${sel[0].name}”` : `these ${sel.length} items`;
   const onCalc = sel.some(i => isCalcPath(i.path));
-  const ok = onCalc ? await dialog({title:'Endgültig löschen', html:`Möchtest du ${esc(what)} <b>auf dem Rechner endgültig löschen</b>?<br><small>Der Rechner hat keinen Papierkorb, das lässt sich nicht rückgängig machen.</small>`,
-    buttons:[{label:'Abbrechen', value:false}, {label:'Endgültig löschen', value:true, primary:true}]}) : await dialog({title:'Löschen bestätigen', html:`Möchtest du ${esc(what)} in den Papierkorb legen?<br><small>Du kannst ${sel.length === 1 ? 'es' : 'sie'} aus dem Papierkorb wiederherstellen.</small>`,
-    buttons:[{label:'Abbrechen', value:false}, {label:'In den Papierkorb', value:true, primary:true}]});
+  const ok = onCalc ? await dialog({title:'Delete Permanently', html:`Permanently delete ${esc(what)} <b>from the calculator</b>?<br><small>Deleted files cannot be recovered from the calculator.</small>`,
+    buttons:[{label:'Cancel', value:false}, {label:'Delete Permanently', value:true, primary:true}]}) : await dialog({title:'Confirm Deletion', html:`Move ${esc(what)} to Trash?<br><small>You can restore ${sel.length === 1 ? 'it' : 'them'} from Trash.</small>`,
+    buttons:[{label:'Cancel', value:false}, {label:'Move to Trash', value:true, primary:true}]});
   if (!ok) return;
   await api('trash', {paths:sel.map(i => i.path)});
   if (S.clip) S.clip.paths = S.clip.paths.filter(p => !sel.some(i => p === i.path || p.startsWith(i.path + '/')));
   await load();
-  toast(plural(sel.length, 'Objekt', 'Objekte') + (onCalc ? ' auf dem Rechner gelöscht.' : ' in den Papierkorb gelegt.'));
+  toast(plural(sel.length, 'item', 'items') + (onCalc ? ' deleted from the calculator.' : ' moved to Trash.'));
 }
 
 async function importFiles(){
   if (!NATIVE) { $('#filepick').click(); return; }
   const out = await api('importPanel', {dest:S.cwd});
-  if (out && out.length) { await load(); selectOnly(out); toast(plural(out.length, 'Objekt', 'Objekte') + ' importiert.'); }
+  if (out && out.length) { await load(); selectOnly(out); toast(plural(out.length, 'item', 'items') + ' imported.'); }
 }
 async function exportSel(){
-  if (!NATIVE) return toast('Exportieren geht nur in der App.');
+  if (!NATIVE) return toast('Export files in the desktop app.');
   const d = await api('exportPanel', {paths:[...S.sel]});
-  if (d) toast(`Exportiert nach „${base(d)}“.`);
+  if (d) toast(`Exported to “${base(d)}”.`);
 }
 async function chooseRoot(){
-  if (!NATIVE) return toast('Ordner wählen geht nur in der App.');
+  if (!NATIVE) return toast('Choose a folder in the desktop app.');
   const r = await api('chooseRoot'); if (!r) return;
   S.root = r; S.cwd = r.path; S.hist = []; S.clip = null; S.expanded = new Set([r.path]);
   await load();
@@ -887,7 +887,7 @@ async function importDropped(dt, dest){
       const out = await api('importPaths', {dest, paths});
       await load(true);
       if (dest === S.cwd && out.length) selectOnly(out);
-      return toast(plural(out.length, 'Objekt', 'Objekte') + ' importiert.');
+      return toast(plural(out.length, 'item', 'items') + ' imported.');
     }
   }
   const entries = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry());
@@ -900,8 +900,8 @@ async function importDropped(dt, dest){
   }
   await load(true);
   if (dest === S.cwd && out.length) selectOnly(out);
-  if (out.length) toast(plural(out.length, 'Datei', 'Dateien') + ' importiert.');
-  if (skipped) error(new Error('Ordner lassen sich nicht hineinziehen. Verwende dafür „Importieren …“.'));
+  if (out.length) toast(plural(out.length, 'file', 'files') + ' imported.');
+  if (skipped) error(new Error('Use Import to add folders in the browser.'));
 }
 $('#filepick').addEventListener('change', async e => { const dt = {files:e.target.files, items:[]}; await importDropped(dt, S.cwd); e.target.value = ''; });
 
@@ -917,26 +917,26 @@ function dialog({title, html, buttons}){
     (d.querySelector('.pri') || d.querySelector('button')).focus();
   });
 }
-function error(e){ return dialog({title:'Fehler', html:esc(e && e.message || e), buttons:[{label:'OK', value:true, primary:true}]}); }
+function error(e){ return dialog({title:'Error', html:esc(e && e.message || e), buttons:[{label:'OK', value:true, primary:true}]}); }
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
 function showShortcuts(){
-  const rows = [['Öffnen','↩ oder Doppelklick'],['Umbenennen','F2'],['Neuer Ordner','⇧⌘N'],['Kopieren / Ausschneiden / Einfügen','⌘C / ⌘X / ⌘V'],
-    ['Duplizieren','⌘D'],['In den Papierkorb','⌘⌫ oder Entf'],['Alles auswählen','⌘A'],['Zurück / Nach oben','⌘[ / ⌘↑'],['Suchen','⌘F'],
-    ['Importieren / Exportieren','⌘I / ⌘E'],['Seiten sortieren','⌘P'],['Im Seitensortierer: Sichern / Widerrufen','⌘S / ⌘Z'],['Seite verschieben','⌥← / ⌥→'],['Aktualisieren','⌘R'],['Rechner steuern','⌘T'],['Formel an den Rechner senden','⌘↩'],['Kopieren statt Verschieben beim Ziehen','⌥ gedrückt halten']];
-  for (const r of rows) r[1] = r[1].split(' / ').map(x => x.split(' oder ').map(kl).join(' oder ')).join(' / ');
-  return dialog({title:'Tastenkürzel', html:'<table>' + rows.map(r => `<tr><td>${r[0]}</td><td><kbd>${r[1]}</kbd></td></tr>`).join('') + '</table>', buttons:[{label:'OK', value:true, primary:true}]});
+  const rows = [['Open','↩ or double-click'],['Rename','F2'],['New Folder','⇧⌘N'],['Copy / Cut / Paste','⌘C / ⌘X / ⌘V'],
+    ['Duplicate','⌘D'],['Move to Trash','⌘⌫ or Delete'],['Select All','⌘A'],['Back / Go Up','⌘[ / ⌘↑'],['Search','⌘F'],
+    ['Import / Export','⌘I / ⌘E'],['Sort Pages','⌘P'],['Page Sorter: Save / Undo','⌘S / ⌘Z'],['Move Page','⌥← / ⌥→'],['Refresh','⌘R'],['Control Calculator','⌘T'],['Send Formula to Calculator','⌘↩'],['Copy Instead of Move While Dragging','⌥ hold']];
+  for (const r of rows) r[1] = r[1].split(' / ').map(x => x.split(' or ').map(kl).join(' or ')).join(' / ');
+  return dialog({title:'Keyboard Shortcuts', html:'<table>' + rows.map(r => `<tr><td>${r[0]}</td><td><kbd>${r[1]}</kbd></td></tr>`).join('') + '</table>', buttons:[{label:'OK', value:true, primary:true}]});
 }
 async function showCalcInfo(){
   let i = S.calc.info;
   try { i = await api('calcInfo'); } catch (e) {}
-  const rows = [['Name', i.name], ['Betriebssystem', i.os], ['Speicher frei', `${fmtSize(i.storageFree)} von ${fmtSize(i.storageTotal)}`],
-    ['Arbeitsspeicher frei', `${fmtSize(i.ramFree)} von ${fmtSize(i.ramTotal)}`], ['Boot-Versionen', `${i.boot1} / ${i.boot2}`], ['Dateiendungen', `${i.fileExt}, ${i.osExt}`]];
-  return dialog({title:'Rechner-Informationen', html:'<table>' + rows.map(r => `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1] ?? '')}</b></td></tr>`).join('') + '</table>',
+  const rows = [['Name', i.name], ['Operating System', i.os], ['Free Storage', `${fmtSize(i.storageFree)} of ${fmtSize(i.storageTotal)}`],
+    ['Free RAM', `${fmtSize(i.ramFree)} of ${fmtSize(i.ramTotal)}`], ['Boot Versions', `${i.boot1} / ${i.boot2}`], ['File Extensions', `${i.fileExt}, ${i.osExt}`]];
+  return dialog({title:'Calculator Information', html:'<table>' + rows.map(r => `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1] ?? '')}</b></td></tr>`).join('') + '</table>',
     buttons:[{label:'OK', value:true, primary:true}]});
 }
 function showAbout(){
-  return dialog({title:'Über Nspire Datei-Manager', html:'<b>Nspire Datei-Manager 1.3</b><br>Dateiverwaltung für TI-Nspire-Dokumente auf dem Computer und dem Rechner.<br><br>Arbeitsordner:<br><code>' + esc(S.root.path) + '</code>',
+  return dialog({title:'About Nspire File Manager', html:'<b>Nspire File Manager 1.3</b><br>Manage TI-Nspire documents on your computer and calculator.<br><br>Working folder:<br><code>' + esc(S.root.path) + '</code>',
     buttons:[{label:'OK', value:true, primary:true}]});
 }
 
@@ -1153,10 +1153,10 @@ for (const [ev, id] of [['copy','copy'], ['cut','cut'], ['paste','paste']])
   });
 if (ELECTRON) {
   window.nspire.onMenu(({id, key}) => {
-    // Widerrufen & Co. in einem Textfeld gelten dem Text
+    // Undo & Co. in einem Textfeld gelten dem Text
     if (['undo','redo','selectAll'].includes(id) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { document.execCommand(id); return; }
     if (!C[id] || document.querySelector('.modal') || S.renaming) return;
-    // Tastenkürzel in einem Textfeld gelten dem Text, nicht den Dateien
+    // Keyboard Shortcuts in einem Textfeld gelten dem Text, nicht den Dateien
     if (key && !CTL.open && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
     closeMenu(); run(id);
   });
@@ -1177,20 +1177,20 @@ const mock = (() => {
   D('/MyLib'); F('/MyLib/linalgcas.tns', 22528); F('/MyLib/numtheory.tns', 18432);
   D('/MyWidgets'); F('/MyWidgets/stopwatch.tns', 12288);
   D('/PyLib'); for (const n of ['ti_system','ti_plotlib','ti_hub','ti_rover','ti_image']) F(`/PyLib/${n}.tns`, 8000 + n.length * 731, 90);
-  D('/Schule', 3); D('/Schule/Mathematik', 3); D('/Schule/Physik', 5); D('/Schule/Chemie', 8);
-  F('/Schule/Mathematik/Funktionen.tns', 34816, 2); F('/Schule/Mathematik/Ableitungen.tns', 41984, 1); F('/Schule/Mathematik/Prüfung Integrale.tns', 28672, 4);
-  F('/Schule/Physik/Kinematik.tns', 25600, 5); F('/Schule/Physik/Formeln.tns', 15360, 9);
+  D('/School', 3); D('/School/Mathematics', 3); D('/School/Physics', 5); D('/School/Chemistry', 8);
+  F('/School/Mathematics/Functions.tns', 34816, 2); F('/School/Mathematics/Derivatives.tns', 41984, 1); F('/School/Mathematics/Integration Practice.tns', 28672, 4);
+  F('/School/Physics/Kinematics.tns', 25600, 5); F('/School/Physics/Formulas.tns', 15360, 9);
   // Demo-Rechner
   const Cd = p => fs.set(CALC + p, {dir:true, mtime:0}), Cf = (p, size) => fs.set(CALC + p, {dir:false, size, mtime:0});
   fs.set(CALC, {dir:true, mtime:0});
-  Cd('/Examples'); Cf('/Examples/Getting Started.tns', 184320); Cd('/Mathematik'); Cf('/Mathematik/4−Functions (y=ax+b).tns', 3913);
+  Cd('/Examples'); Cf('/Examples/Getting Started.tns', 184320); Cd('/Mathematics'); Cf('/Mathematics/4−Functions (y=ax+b).tns', 3913);
   Cd('/MyLib'); Cf('/MyLib/linalgcas.tns', 22528); Cd('/MyWidgets'); Cd('/PyLib'); Cf('/themes.csv', 191);
   const kids = p => [...fs.keys()].filter(k => k !== p && (isCalcPath(k) ? (k.slice(0, k.lastIndexOf('/')) || CALC) : parent(k)) === p);
   const sub = p => [...fs.keys()].filter(k => k === p || k.startsWith(p + '/'));
   const uniq = (dir, name) => { const e = ext(name) ? name.slice(name.lastIndexOf('.')) : '', stem = e ? name.slice(0, -e.length) : name; let n = name, i = 2; while (fs.has(dir + '/' + n)) n = `${stem} (${i++})${e}`; return dir + '/' + n; };
   const mv = (src, dst, keep) => { for (const k of sub(src)) { fs.set(dst + k.slice(src.length), {...fs.get(k)}); if (!keep) fs.delete(k); } };
-  const chk = p => { if (!fs.has(p)) throw new Error(`„${base(p)}“ wurde nicht gefunden.`); };
-  const valid = n => { n = (n || '').trim(); if (!n || /[/:]/.test(n) || n.startsWith('.')) throw new Error('Ungültiger Name. Nicht erlaubt sind „/“, „:“ und ein Punkt am Anfang.'); return n; };
+  const chk = p => { if (!fs.has(p)) throw new Error(`“${base(p)}” was not found.`); };
+  const valid = n => { n = (n || '').trim(); if (!n || /[/:]/.test(n) || n.startsWith('.')) throw new Error('Invalid name. Avoid slash, colon, and a leading dot.'); return n; };
   return async (cmd, a) => {
     await new Promise(r => setTimeout(r, 10));
     switch (cmd) {
@@ -1211,12 +1211,12 @@ const mock = (() => {
       case 'calcType': return {done:a.text.length, total:a.text.length, stopped:false};
       case 'list': chk(a.path); return kids(a.path).map(k => { const v = fs.get(k), c = v.dir ? kids(k) : []; return {name:base(k), path:k, dir:v.dir, size:v.size || 0, mtime:v.mtime, count:c.length, hasSub:c.some(x => fs.get(x).dir)}; });
       case 'mkdir': { const p = uniq(a.parent, valid(a.name)); fs.set(p, {dir:true, mtime:Date.now()}); return p; }
-      case 'rename': { chk(a.path); const n = valid(a.name), d = parent(a.path) + '/' + n; if (d === a.path) return d; if (fs.has(d)) throw new Error(`„${n}“ existiert hier bereits.`); mv(a.path, d, false); return d; }
+      case 'rename': { chk(a.path); const n = valid(a.name), d = parent(a.path) + '/' + n; if (d === a.path) return d; if (fs.has(d)) throw new Error(`“${n}” already exists here.`); mv(a.path, d, false); return d; }
       case 'move': case 'copy': {
         const out = [];
         for (const p of a.paths) {
           chk(p);
-          if (a.dest === p || a.dest.startsWith(p + '/')) throw new Error(`„${base(p)}“ kann nicht in sich selbst ${cmd === 'move' ? 'verschoben' : 'kopiert'} werden.`);
+          if (a.dest === p || a.dest.startsWith(p + '/')) throw new Error(`“${base(p)}” cannot be ${cmd === 'move' ? 'moved' : 'copied'} into itself.`);
           if (cmd === 'move' && parent(p) === a.dest) { out.push(p); continue; }
           const d = uniq(a.dest, base(p)); mv(p, d, cmd === 'copy'); out.push(d);
         }
@@ -1224,7 +1224,7 @@ const mock = (() => {
       }
       case 'trash': a.paths.forEach(p => sub(p).forEach(k => fs.delete(k))); return true;
       case 'importData': { const p = uniq(a.dest, valid(a.name)); fs.set(p, {dir:false, size:Math.round(a.data.length * 3 / 4), mtime:Date.now()}); return p; }
-      default: throw new Error('Diese Funktion gibt es nur in der App.');
+      default: throw new Error('This feature is available in the desktop app.');
     }
   };
 })();
@@ -1250,7 +1250,7 @@ async function apiRaw(cmd, args){
 <script src="sortierer.js"></script>
 <script>
 'use strict';
-init().catch(e => console.error("INIT-FEHLER", e && e.stack || e));
+init().catch(e => console.error("INITIALIZATION ERROR", e && e.stack || e));
 </script>
 </body>
 </html>

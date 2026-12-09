@@ -30,12 +30,12 @@ module.exports = (calc, emit) => ({
 
   rename: ({ path: p, name }) => {
     const s = cpath(p);
-    if (s === '/') throw fail('Den Rechner kannst du hier nicht umbenennen.');
+    if (s === '/') throw fail('The calculator itself cannot be renamed here.');
     const t = cjoin(cparent(s), name);
     if (t === s) return p;
     return calc.run(async c => {
       const exists = (await c.list(cparent(s))).some(i => i.name.toLowerCase() === name.toLowerCase());
-      if (exists && t.toLowerCase() !== s.toLowerCase()) throw fail(`„${name}“ existiert hier bereits.`);
+      if (exists && t.toLowerCase() !== s.toLowerCase()) throw fail(`“${name}” already exists here.`);
       await c.move(s, t);
       return cui(t);
     });
@@ -48,9 +48,9 @@ module.exports = (calc, emit) => ({
     for (const p of paths) {
       if (isCalc(p)) {
         const s = cpath(p);
-        if (s === '/') throw fail('Der Rechner selbst kann nicht verschoben werden.');
+        if (s === '/') throw fail('The calculator itself cannot be moved.');
         if (destC) {
-          if (dest === s || dest.startsWith(s + '/')) throw fail(`„${cbase(s)}“ kann nicht in sich selbst ${copy ? 'kopiert' : 'verschoben'} werden.`);
+          if (dest === s || dest.startsWith(s + '/')) throw fail(`“${cbase(s)}” cannot be ${copy ? 'copied' : 'moved'} into itself.`);
           if (!copy && cparent(s) === dest) { out.push(p); continue; }
           const t = await K.uniqueName(c, dest, cbase(s));
           if (copy) await K.copyTree(c, s, t); else await c.move(s, t);
@@ -87,7 +87,7 @@ module.exports = (calc, emit) => ({
   },
 
   remove: ({ paths }) => calc.run(async c => {
-    for (const p of paths) { const s = cpath(p); if (s === '/') throw fail('Der Rechner selbst kann nicht gelöscht werden.'); await K.deleteTree(c, s); }
+    for (const p of paths) { const s = cpath(p); if (s === '/') throw fail('The calculator itself cannot be deleted.'); await K.deleteTree(c, s); }
     return true;
   }),
 
@@ -95,7 +95,7 @@ module.exports = (calc, emit) => ({
   read: ({ path: p }) => {
     const s = cpath(p);
     return calc.run(async c => {
-      if ((await K.stat(c, s)).dir) throw fail('Ordner auf dem Rechner öffnest du direkt hier in der App.');
+      if ((await K.stat(c, s)).dir) throw fail('Open calculator folders directly in the file manager.');
       return { name: K.localName(cbase(s)), data: await c.readFile(s) };
     });
   },
@@ -112,13 +112,13 @@ module.exports = (calc, emit) => ({
         return cui(t);
       }
       const cur = await c.readFile(s).catch(() => null);
-      if (!cur) throw fail(`„${cbase(s)}“ wurde auf dem Rechner nicht mehr gefunden.`);
+      if (!cur) throw fail(`“${cbase(s)}” is no longer on the calculator.`);
       if (crypto.createHash('sha1').update(cur).digest('hex') !== expectHash)
-        throw fail(`„${cbase(s)}“ wurde auf dem Rechner inzwischen geändert. Öffne die Datei neu im Seitensortierer.`);
-      const tmp = await K.uniqueName(c, dir, cbase(s).replace(/\.tns$/i, '') + ' (wird gespeichert).tns');
+        throw fail(`“${cbase(s)}” changed on the calculator. Reopen it in the page sorter.`);
+      const tmp = await K.uniqueName(c, dir, cbase(s).replace(/\.tns$/i, '') + ' (saving).tns');
       await c.writeFile(tmp, buf);
       const a = await c.attr(tmp).catch(() => null);
-      if (!a || a.size !== buf.length) { await c.remove(tmp).catch(() => {}); throw fail('Die Datei kam nicht vollständig auf dem Rechner an. Das Original ist unverändert.'); }
+      if (!a || a.size !== buf.length) { await c.remove(tmp).catch(() => {}); throw fail('The transfer was incomplete. The original file is intact.'); }
       await c.remove(s);
       await c.move(tmp, s);
       return cui(s);

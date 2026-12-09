@@ -55,7 +55,7 @@ class CalcHost {
     if (child !== this.child) return;
     this.child = null;
     clearInterval(this.watchdog);
-    for (const p of this.pending.values()) p.reject(new HostError('Die Verbindung zum Rechner wurde unterbrochen und wird neu aufgebaut.', 'HOST'));
+    for (const p of this.pending.values()) p.reject(new HostError('The calculator connection was interrupted. Reconnecting …', 'HOST'));
     this.pending.clear();
     this.status = OFF; this.onEvent('status', OFF);
     if (this.stopped) return;
@@ -72,7 +72,7 @@ class CalcHost {
   }
 
   call(op, args){
-    if (!this.child) return Promise.reject(new HostError('Kein Rechner verbunden.', 'HOST'));
+    if (!this.child) return Promise.reject(new HostError('No calculator connected.', 'HOST'));
     return new Promise((resolve, reject) => {
       const id = this.nextId++;
       this.pending.set(id, { resolve, reject });

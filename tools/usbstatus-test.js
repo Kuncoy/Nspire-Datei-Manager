@@ -44,14 +44,14 @@ test('idle status detects TI software and recovers from a temporary USB lock', a
     now += 4500;
     await manager.poll();
     assert.equal(manager.status().root, null);
-    assert.match(manager.message, /Beende die TI-Nspire-Software/);
+    assert.match(manager.message, /Quit TI-Nspire Student Software/);
     await assert.rejects(manager.run(() => assert.fail('Used USB while TI software was open')), { code: 'NOT_READY' });
     assert.equal(opens, previousOpens);
 
     tiOpen = false;
     usbBusy = true;
     await manager.poll();
-    assert.match(manager.message, /USB-Zugriff/);
+    assert.match(manager.message, /USB access/);
     assert.ok(Number.isFinite(manager.retryAt) && manager.retryAt > now);
     usbBusy = false;
     now = manager.retryAt;

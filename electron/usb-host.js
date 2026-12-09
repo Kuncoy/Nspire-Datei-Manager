@@ -22,7 +22,7 @@ port.on('message', async ({ data: m }) => {
   if (m.op === 'quit') return quit();
   try {
     const op = Object.prototype.hasOwnProperty.call(ops, m.op) && ops[m.op];
-    if (!op) throw new Error('Unbekannter Befehl: ' + m.op);
+    if (!op) throw new Error('Unknown command: ' + m.op);
     send({ id: m.id, ok: true, value: await op(m.args || {}) });
   } catch (e) {
     send({ id: m.id, ok: false, error: { message: e.message, code: e.code } });

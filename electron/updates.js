@@ -7,7 +7,7 @@ const LATEST = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
 function versionParts(version){
   const match = typeof version === 'string' && /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version);
   const parts = match && match.slice(1).map(Number);
-  if (!parts || !parts.every(Number.isSafeInteger)) throw new Error('Ungültige Versionsnummer.');
+  if (!parts || !parts.every(Number.isSafeInteger)) throw new Error('Invalid version number.');
   return parts;
 }
 
@@ -20,7 +20,7 @@ async function findUpdate(installed, request, platform = process.platform, arch 
   if (!response.ok) throw new Error(`GitHub HTTP ${response.status}`);
 
   const release = await response.json();
-  if (!release || release.draft || release.prerelease) throw new Error('Keine stabile Version gefunden.');
+  if (!release || release.draft || release.prerelease) throw new Error('No stable release found.');
   const latest = versionParts(release.tag_name);
   const current = versionParts(installed);
   const different = latest.findIndex((part, i) => part !== current[i]);
