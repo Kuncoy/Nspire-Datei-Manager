@@ -2,28 +2,33 @@
 
 A desktop app for managing TI-Nspire CX II files, organizing `.tns` documents, and controlling a calculator over USB.
 
+## Download
+
+[**Download for Windows 10 or 11 (64-bit)**](https://github.com/Kuncoy/Nspire-Datei-Manager/releases/download/english-v1.3.0/Nspire-File-Manager-1.3.0-English-win-x64.exe) · [**All releases**](https://github.com/Kuncoy/Nspire-Datei-Manager/releases)
+
+Open the downloaded `.exe` and follow the installer. The app appears in the Start menu as **Nspire File Manager**.
+
+## Connect your calculator
+
+1. Turn on your TI-Nspire CX II and connect it with a USB cable. It appears under **Calculator** in the sidebar.
+2. Drag files between your computer and calculator, or select **Control Calculator** to open the live screen.
+
+If the calculator doesn’t appear, quit TI-Nspire Student Software and reconnect the USB cable. Windows 10 and 11 include the WinUSB driver.
+
 ## Features
 
 - **File management.** Transfer files and folders between your computer and calculator.
 - **Page Sorter.** Reorder pages and problems in `.tns` documents. Save a copy or replace the original with an automatic backup.
 - **Calculator control.** View the live screen, use the on-screen keypad or computer keyboard, and send formulas. Copy screenshots or record the screen.
 
-## Getting started
+## Build from source
 
-The app targets **Windows 10 and 11 (x64)** and **macOS (Apple silicon and Intel)**. It supports the **TI-Nspire CX II series**, including the **CX II-T CAS**.
-
-Install [Node.js 22](https://nodejs.org/) and run the following from the repository root.
+The app targets Windows 10 and 11 (64-bit) and macOS (Apple silicon and Intel). Install [Node.js 22](https://nodejs.org/) and run the following from the repository root.
 
 ```sh
 npm ci
 npm start
 ```
-
-Connect the powered-on calculator over USB. It appears under **Calculator** in the sidebar. Quit TI-Nspire Student Software if it is using the connection. Windows uses the built-in WinUSB driver.
-
-Select **Control Calculator** to open the live screen. To rearrange pages, select a `.tns` file and choose **Sort Pages**.
-
-## Build and test
 
 | Command | Purpose |
 | --- | --- |
