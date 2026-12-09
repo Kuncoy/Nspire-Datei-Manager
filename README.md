@@ -4,9 +4,17 @@ A desktop app for managing TI-Nspire CX II files, organizing `.tns` documents, a
 
 ## Download
 
-[**Download for Windows 10 or 11 (64-bit)**](https://github.com/Kuncoy/Nspire-Datei-Manager/releases/download/english-v1.3.0/Nspire-File-Manager-1.3.0-English-win-x64.exe) · [**All releases**](https://github.com/Kuncoy/Nspire-Datei-Manager/releases)
+| System | Installer |
+| --- | --- |
+| Windows 10 or 11 (64-bit) | [**Download for Windows**](https://github.com/Kuncoy/Nspire-Datei-Manager/releases/download/english-v1.3.0/Nspire-File-Manager-1.3.0-English-win-x64.exe) |
+| Mac with Apple silicon | [**Download for Apple silicon**](https://github.com/Kuncoy/Nspire-Datei-Manager/releases/download/english-v1.3.0/Nspire-Datei-Manager-1.3.0-mac-arm64.dmg) |
+| Mac with Intel | [**Download for Intel Mac**](https://github.com/Kuncoy/Nspire-Datei-Manager/releases/download/english-v1.3.0/Nspire-Datei-Manager-1.3.0-mac-x64.dmg) |
 
-Open the downloaded `.exe` and follow the installer. The app appears in the Start menu as **Nspire File Manager**.
+**Windows.** Open the `.exe` and follow the installer. The app appears in the Start menu as **Nspire File Manager**.
+
+**macOS.** Open the `.dmg` and drag the app into **Applications**.
+
+[All releases](https://github.com/Kuncoy/Nspire-Datei-Manager/releases)
 
 ## Connect your calculator
 
